@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>n8n Workflow Studio</title><style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0d1420;color:#e6edf5}*{box-sizing:border-box}body{margin:0}header{padding:16px 22px;border-bottom:1px solid #29384a;display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px;margin:0}small,.muted{color:#a4b4c6;font-size:12px}.pill{font-size:12px;background:#1c3a32;padding:5px 8px;border-radius:6px;color:#a7f3d0}button,select,input,textarea{font:inherit;border:1px solid #41536a;background:#182438;color:#e6edf5;border-radius:6px;padding:8px}button{cursor:pointer}button:disabled,select:disabled,input:disabled,textarea:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#c2412d;border-color:#eb755f}button:hover:not(:disabled){border-color:#f5a28b}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #29384a;align-items:center}.upload{position:relative;display:inline-flex;align-items:center;border:1px solid #41536a;padding:8px;border-radius:6px;background:#182438;cursor:pointer}.upload input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.workspace{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);min-height:65vh}aside{border-right:1px solid #29384a;padding:16px;display:flex;flex-direction:column;gap:12px}h2{font-size:15px;margin:0}textarea{width:100%;min-height:300px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px;line-height:1.5}.canvaswrap{min-width:0;padding:12px}#canvases{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:62vh}#canvases.split{grid-template-columns:repeat(2,minmax(0,1fr))}.pane{min-width:0;border:1px solid #29384a;border-radius:8px;overflow:hidden;background:#121c2b;display:flex;flex-direction:column}.panehead{padding:8px 12px;border-bottom:1px solid #29384a;font-size:12px}.canvas{display:block;width:100%;height:62vh;min-height:340px;background-image:radial-gradient(#52647a55 1px,transparent 1px);background-size:16px 16px;touch-action:none;cursor:grab}.node{cursor:pointer}footer{padding:12px 20px;border-top:1px solid #29384a;display:grid;gap:5px;font-size:13px}[data-kind=ok]{color:#86efac}[data-kind=error]{color:#fca5a5}#title{margin:0 0 10px;overflow-wrap:anywhere}#selection{overflow-wrap:anywhere}@media(max-width:800px){.workspace{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #29384a}textarea{min-height:160px}#canvases.split{grid-template-columns:1fr}.canvas{height:50vh}}</style></head>
+<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.1</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
+<div class="toolbar"><label class="upload">Імпорт JSON<input id="file" type="file" accept=".json,application/json" aria-label="Імпорт JSON"></label><button id="demo">Демо</button><button id="layout" class="primary" disabled>Компонувати</button><button id="fit" disabled>Вмістити</button><button id="reset" disabled>Скинути</button><select id="mode" aria-label="Режим перегляду" disabled><option value="before">До</option><option value="after">Після</option><option value="both">Порівняння</option></select><input id="search" type="search" placeholder="Пошук нод" aria-label="Пошук нод" disabled><button id="verify" disabled>Перевірити</button><button id="export" disabled>Експорт JSON</button></div>
+<div class="workspace"><aside><h2>Логічні блоки</h2><small>Пропозиція за назвами й типами, не AI-аналіз. Відредагуйте JSON-план: кожна звичайна нода має належати до одного блоку.</small><button id="suggest" disabled>Запропонувати план</button><textarea id="plan" aria-label="JSON-план групування" disabled spellcheck="false"></textarea><h2>Вибрана нода</h2><div id="selection" class="muted">Не вибрано</div><small>Колесо миші: масштаб. Перетягуйте фон для навігації, ноди лише у режимі «Після». Експорт блокується при зміні порядку розгалужень.</small></aside><main class="canvaswrap"><h2 id="title">Імпортуйте workflow або відкрийте демо</h2><div id="canvases"></div></main></div>
+<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Це приблизний Canvas, не редактор n8n. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
+
+function canonical(x){if(x===null||typeof x!=="object")return JSON.stringify(x);if(Array.isArray(x))return "["+x.map(canonical).join(",")+"]";return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}"}
+
+function isNote(n){return n.type==="n8n-nodes-base.stickyNote"}
+
+function inspect(w){
+ check(w&&Array.isArray(w.nodes)&&w.connections&&typeof w.connections==="object"&&!Array.isArray(w.connections),"Expected one n8n workflow object");
+ check(!Object.keys(w).some(k=>/^(canvasGroups|nodeGroups|groups)$/i.test(k)&&w[k]!=null&&Object.keys(w[k]).length),"Native canvas groups not supported");
+ const ids=new Set(), names=new Map();
+ for(const n of w.nodes){check(n&&typeof n.id==="string"&&n.id&&typeof n.name==="string"&&n.name&&typeof n.type==="string","Invalid node identity");check(!ids.has(n.id)&&!names.has(n.name),"Duplicate node id/name");check(Array.isArray(n.position)&&n.position.length===2&&n.position.every(Number.isFinite),"Invalid position: "+n.name);check(!Object.keys(n).some(k=>/^(groupId|group|parentGroupId|canvasGroupId)$/i.test(k)&&n[k]!=null),"Native group member not supported");ids.add(n.id);names.set(n.name,n)}
+ const edges=[], branches=[];
+ for(const [source,channels] of Object.entries(w.connections)){check(names.has(source)&&!isNote(names.get(source)),"Invalid connection source");check(channels&&typeof channels==="object"&&!Array.isArray(channels),"Invalid channels");const targets=[];
+ for(const [kind,outputs] of Object.entries(channels)){check(Array.isArray(outputs),"Invalid outputs");for(const output of outputs){if(output===null)continue;check(Array.isArray(output),"Invalid output");for(const c of output){check(c&&names.has(c.node)&&!isNote(names.get(c.node))&&typeof c.type==="string"&&Number.isInteger(c.index)&&c.index>=0,"Invalid connection target");if(kind==="main"){edges.push([source,c.node]);targets.push(c.node)}}}}
+ if(new Set(targets).size>1)branches.push([...new Set(targets)]);
+ }return {names,ids,edges,branches}
+}
+
+function orderTargets(names,targets){return [...targets].sort((a,b)=>{const x=names.get(a).position,y=names.get(b).position;return x[1]-y[1]||x[0]-y[0]})}
+
+function verify(before,after){
+ const a=inspect(before),b=inspect(after);check(after.nodes.length>=before.nodes.length,"Removed nodes");
+ const strip=w=>{const r=JSON.parse(JSON.stringify(w));delete r.nodes;return r};
+ check(canonical(strip(before))===canonical(strip(after)),"Workflow metadata or connections changed");
+ const added=after.nodes.slice(before.nodes.length);
+ for(let i=0;i<before.nodes.length;i++){const old=before.nodes[i],cur=after.nodes[i];const x={...old},y={...cur};if(!isNote(old)){delete x.position;delete y.position}check(canonical(x)===canonical(y),"Existing node changed: "+old.name)}
+ for(const n of added){check(isNote(n)&&n.name.startsWith("Toolkit note: ")&&/^a81c0020-0000-4000-8000-[0-9]{12}$/.test(n.id)&&n.typeVersion===1&&canonical(Object.keys(n).sort())===canonical(["id","name","parameters","position","type","typeVersion"].sort()),"Unexpected added node");const p=n.parameters;check(p&&typeof p.content==="string"&&p.content.startsWith("## ")&&Number.isFinite(p.width)&&p.width>0&&Number.isFinite(p.height)&&p.height>0&&Number.isInteger(p.color)&&p.color>=1&&p.color<=7&&canonical(Object.keys(p).sort())===canonical(["color","content","height","width"]),"Invalid generated note")}
+ for(const targets of a.branches){check(canonical(orderTargets(a.names,targets))===canonical(orderTargets(b.names,targets)),"Branch execution order changed: "+targets.join(", "))}
+ return {ok:true,existingNodes:before.nodes.length,addedNotes:added.length,branchSetsChecked:a.branches.length,movedNodes:before.nodes.filter((n,i)=>canonical(n.position)!==canonical(after.nodes[i].position)).length};
+}
+
+function constrainedLayout(before,groups,edges,branches,baseX,originalRank,ids,names,explicit){
+ const dx=256,dy=192,yScale=224;
+ const out=JSON.parse(JSON.stringify(before));const map=new Map(out.nodes.map(n=>[n.name,n]));
+ const rankNames=[...originalRank.keys()], minY=Math.min(...rankNames.map(n=>names.get(n).position[1]));
+ const row=new Map(rankNames.map(n=>[n,Math.max(0,Math.round((names.get(n).position[1]-minY)/yScale))]));
+ const constraints=new Map(rankNames.map(n=>[n,new Set()]));
+ const add=(a,b)=>{if(a!==b){if(originalRank.get(a)>=originalRank.get(b))throw Error("Invalid rank constraint");constraints.get(a).add(b)}};
+ const specs=groups.map(g=>{
+ const members=new Set(g.nodes),left=new Set(g.nodes),level=new Map(),incoming=new Map(g.nodes.map(n=>[n,[]]));
+ for(const [a,b] of edges)if(members.has(a)&&members.has(b)&&a!==b)incoming.get(b).push(a);
+ while(left.size){const sorted=[...left].sort((a,b)=>originalRank.get(a)-originalRank.get(b));const ready=sorted.find(n=>incoming.get(n).every(p=>!left.has(p)))??sorted[0];level.set(ready,Math.max(0,...incoming.get(ready).filter(p=>level.has(p)).map(p=>level.get(p)+1)));left.delete(ready)}
+ const last=new Map();for(const n of [...g.nodes].sort((a,b)=>originalRank.get(a)-originalRank.get(b))){const col=level.get(n);if(last.has(col))add(last.get(col),n);last.set(col,n)}
+ return {g,level,width:Math.max(...level.values())*dx+384};
+ });
+ for(const targets of branches){const sorted=[...targets].sort((a,b)=>originalRank.get(a)-originalRank.get(b));for(let i=1;i<sorted.length;i++)add(sorted[i-1],sorted[i])}
+ for(const a of rankNames)for(const b of constraints.get(a))row.set(b,Math.max(row.get(b),row.get(a)+1));
+ const placed=[];
+ for(const [gi,s] of specs.entries()){
+ const {g,level,width}=s;const top=Math.min(...g.nodes.map(n=>row.get(n)))*dy;const bottom=Math.max(...g.nodes.map(n=>row.get(n)))*dy;const y=top+32,height=bottom-top+352;
+ const overlaps=placed.filter(p=>p.y<y+height+64&&y<p.y+p.height+64).sort((a,b)=>a.x-b.x);
+ let x=baseX;for(const p of overlaps){if(x+width+96<=p.x)break;if(x<p.x+p.width+96)x=p.x+p.width+96}
+ placed.push({x,y,width,height});
+ for(const n of g.nodes)map.get(n).position=[x+96+level.get(n)*dx,192+row.get(n)*dy];
+ if(explicit){const id="a81c0020-0000-4000-8000-"+String(gi+1).padStart(12,"0"),name="Toolkit note: "+g.title;if(ids.has(id)||names.has(name))throw Error("Generated note collision");out.nodes.push({id,name,type:"n8n-nodes-base.stickyNote",typeVersion:1,position:[x,y],parameters:{content:"## "+g.title+(g.description?"\n"+g.description:""),width,height,color:g.color??7}})}
+ }
+ return out
+}
+
+function organize(before,plan){
+ const {names,ids,edges,branches}=inspect(before);
+ const exec=before.nodes.filter(n=>!isNote(n));check(exec.length>0,"No executable nodes");
+ check(!before.nodes.some(n=>isNote(n)&&n.name.startsWith("Toolkit note: ")),"Use the original baseline, not an organized export");
+ const explicit=plan!==undefined&&plan!==null;
+ const groups=explicit?plan.groups:[{title:"Workflow",nodes:exec.map(n=>n.name)}];
+ check(Array.isArray(groups)&&groups.length>0&&groups.length<=exec.length,"Invalid groups");
+ const seen=new Set();
+ for(const g of groups){check(g&&typeof g.title==="string"&&g.title.trim()&&g.title.length<=70&&!/[\r\n]/.test(g.title)&&Array.isArray(g.nodes)&&g.nodes.length>0,"Invalid group");check(g.description===undefined||typeof g.description==="string"&&g.description.length<=140&&!/[\r\n]/.test(g.description),"Invalid group description");check(g.color===undefined||Number.isInteger(g.color)&&g.color>=1&&g.color<=7,"Invalid color");for(const name of g.nodes){check(names.has(name)&&!isNote(names.get(name))&&!seen.has(name),"Invalid/duplicate group node: "+name);seen.add(name)}}
+ check(seen.size===exec.length,"Plan must include every executable node exactly once");
+ check(new Set(groups.map(g=>g.title)).size===groups.length,"Duplicate group title");
+ const originalRank=new Map([...exec].sort((a,b)=>a.position[1]-b.position[1]||a.position[0]-b.position[0]).map((n,i)=>[n.name,i]));
+ const baseX=Math.ceil(Math.max(0,...before.nodes.filter(isNote).map(n=>n.position[0]+(Number.isFinite(n.parameters?.width)?Math.max(0,n.parameters.width):1000)+320))/32)*32;
+ function layout(fallback){
+ const out=JSON.parse(JSON.stringify(before));const map=new Map(out.nodes.map(n=>[n.name,n]));let x=baseX;
+ for(const [gi,g] of groups.entries()){
+ const members=new Set(g.nodes),left=new Set(g.nodes),level=new Map(),incoming=new Map(g.nodes.map(n=>[n,[]]));
+ for(const [a,b] of edges)if(members.has(a)&&members.has(b)&&a!==b)incoming.get(b).push(a);
+ while(left.size){const sorted=[...left].sort((a,b)=>originalRank.get(a)-originalRank.get(b));const ready=sorted.find(n=>incoming.get(n).every(p=>!left.has(p)))??sorted[0];level.set(ready,Math.max(0,...incoming.get(ready).filter(p=>level.has(p)).map(p=>level.get(p)+1)));left.delete(ready)}
+ const columns=new Map();let maxRow=0,maxCol=0;
+ for(const name of [...g.nodes].sort((a,b)=>originalRank.get(a)-originalRank.get(b))){const col=level.get(name);const row=fallback?originalRank.get(name):(columns.get(col)||0);columns.set(col,row+1);maxRow=Math.max(maxRow,row);maxCol=Math.max(maxCol,col);map.get(name).position=[x+96+col*320,192+row*224]}
+ const width=maxCol*320+448,height=maxRow*224+384;
+ if(explicit){const id="a81c0020-0000-4000-8000-"+String(gi+1).padStart(12,"0");const name="Toolkit note: "+g.title;check(!ids.has(id)&&!names.has(name),"Generated note collision");out.nodes.push({id,name,type:"n8n-nodes-base.stickyNote",typeVersion:1,position:[x,32],parameters:{content:"## "+g.title+(g.description?"\n"+g.description:""),width,height,color:g.color??7}})}
+ x+=width+128;
+ }return out
+ }
+ let out=layout(false);let fallback=false;
+ const map=new Map(out.nodes.map(n=>[n.name,n]));
+ if(branches.some(t=>canonical(orderTargets(names,t))!==canonical(orderTargets(map,t)))){fallback=true;out=constrainedLayout(before,groups,edges,branches,baseX,originalRank,ids,names,explicit)}
+ const report=verify(before,out);return {workflow:out,report:{...report,groups:groups.length,layout:fallback?"constrained-rows":"compact",notes:explicit,reviewRequired:true}}
+}
+
+function audit(w){const a=inspect(w);return {nodes:w.nodes.length,executable:w.nodes.filter(n=>!isNote(n)).length,notes:w.nodes.filter(isNote).length,mainEdges:a.edges.length,branchSets:a.branches.length,executionOrder:w.settings?.executionOrder??"unspecified",warnings:["Static analysis only; review actual execution and canvas before applying."]}}
+
+
+
+function classify(n){
+ const name=n.name.trim();const match=name.match(/^([A-Z][A-Z0-9 _]{1,30})\s+-\s+/);
+ if(match)return {title:match[1].trim(),color:7};
+ if(/trigger$/i.test(n.type)||/^(start|manual|config|languages?)/i.test(name))return {title:"Запуск і конфігурація",color:7};
+ if(/audit|error|failure|blocked/i.test(name))return {title:"Журнал та помилки",color:3};
+ if(/report|summary|download.*xlsx/i.test(name))return {title:"Звіти",color:5};
+ if(/validate|verify|guard|check|lookup/i.test(name))return {title:"Перевірки",color:6};
+ if(/fetch|read|load|count|download/i.test(name))return {title:"Отримання даних",color:5};
+ if(/post |upsert|save|create|write/i.test(name))return {title:"Запис даних",color:4};
+ return {title:"Обробка даних",color:7};
+}
+
+function proposePlan(w){
+ inspect(w);const groups=new Map();
+ for(const n of w.nodes){if(n.type==="n8n-nodes-base.stickyNote")continue;const g=classify(n);if(!groups.has(g.title))groups.set(g.title,{title:g.title,color:g.color,nodes:[]});groups.get(g.title).nodes.push(n.name)}
+ return {groups:[...groups.values()].map((g,i)=>({...g,title:String(i+1).padStart(2,"0")+" · "+g.title}))};
+}
+
+function viewBounds(w){
+ const rects=w.nodes.map(n=>n.type==="n8n-nodes-base.stickyNote"?[n.position[0],n.position[1],Math.max(80,Number(n.parameters?.width)||160),Math.max(80,Number(n.parameters?.height)||100)]:[n.position[0]-70,n.position[1]-45,140,120]);
+ if(!rects.length)return {x:0,y:0,width:600,height:360};
+ const x=Math.min(...rects.map(r=>r[0]))-80,y=Math.min(...rects.map(r=>r[1]))-80;
+ return {x,y,width:Math.max(1,Math.max(...rects.map(r=>r[0]+r[2]))+80-x),height:Math.max(1,Math.max(...rects.map(r=>r[1]+r[3]))+80-y)};
+}
+
+const DEMO={"name":"Demo","active":false,"settings":{"executionOrder":"v1"},"nodes":[{"id":"1","name":"Start","type":"n8n-nodes-base.manualTrigger","position":[0,0],"parameters":{}},{"id":"2","name":"Upper","type":"n8n-nodes-base.code","position":[320,-200],"parameters":{"jsCode":"return $input.all();"}},{"id":"3","name":"Lower","type":"n8n-nodes-base.httpRequest","position":[320,200],"credentials":{"httpHeaderAuth":{"id":"fixture","name":"Fixture"}},"parameters":{"url":"={{ $json.url }}"}},{"id":"4","name":"End","type":"n8n-nodes-base.noOp","position":[640,0],"parameters":{}}],"connections":{"Start":{"main":[[{"node":"Upper","type":"main","index":0},{"node":"Lower","type":"main","index":0}]]},"Upper":{"main":[[{"node":"End","type":"main","index":0}]]},"Lower":{"main":[[{"node":"End","type":"main","index":0}]]}},"pinData":{}};
+
+"use strict";
+const $=id=>document.getElementById(id);
+const S="http://www.w3.org/2000/svg";
+const state={before:null,after:null,mode:"after",views:new Map(),query:"",selected:null};
+const note=n=>n.type==="n8n-nodes-base.stickyNote";
+function el(tag,attrs={},text){const e=document.createElementNS(S,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}
+function status(msg,ok=true){$("status").textContent=msg;$("status").dataset.kind=ok?"ok":"error"}
+function short(s,max=26){return s.length>max?s.slice(0,max-1)+"…":s}
+function safeFileName(s){return String(s||"workflow").replace(/[^a-zA-Z0-9_.-]+/g,"-").slice(0,80)||"workflow"}
+function verifyNow(){if(!state.before||!state.after)return null;try{const r=verify(state.before,state.after);$("validation").textContent="PASS · "+r.branchSetsChecked+" перевірених розгалужень";$("validation").dataset.kind="ok";$("export").disabled=false;return r}catch(e){$("validation").textContent="BLOCKED · "+e.message;$("validation").dataset.kind="error";$("export").disabled=true;return null}}
+function controls(){const ready=!!state.before;for(const id of ["suggest","layout","reset","fit","mode","search","plan","verify"])$(id).disabled=!ready;$("export").disabled=!ready;verifyNow()}
+function load(w){inspect(w);state.before=JSON.parse(JSON.stringify(w));state.after=JSON.parse(JSON.stringify(w));state.views.clear();state.selected=null;state.query="";$("search").value="";$("plan").value=JSON.stringify(proposePlan(w),null,2);$("title").textContent=String(w.name||"Workflow");state.mode="before";$("mode").value="before";render();controls();status("Завантажено "+w.nodes.length+" нод. Дані залишаються в пам’яті браузера.");}
+function applyLayout(){try{const plan=JSON.parse($("plan").value);const r=organize(state.before,plan);state.after=r.workflow;state.mode="after";$("mode").value="after";state.views.delete("after");render();verifyNow();status("Сформовано "+r.report.groups+" блоків · "+r.report.layout+". Перевірте розміщення та назви.")}catch(e){status(e.message,false)}}
+function viewFor(key,w,svg){if(state.views.has(key))return state.views.get(key);const b=viewBounds(w),r=svg.getBoundingClientRect();const scale=Math.max(.003,Math.min(1.3,r.width/b.width,r.height/b.height));const v={scale,x:(r.width-b.width*scale)/2-b.x*scale,y:(r.height-b.height*scale)/2-b.y*scale};state.views.set(key,v);return v}
+function draw(key,w){const host=document.createElement("section");host.className="pane";const head=document.createElement("div");head.className="panehead";head.textContent=(key==="before"?"Оригінал":"Після компонування")+" · "+w.nodes.length+" нод";host.append(head);
+ const svg=el("svg",{class:"canvas",role:"img","aria-label":head.textContent,tabindex:"0"});host.append(svg);$("canvases").append(host);const v=viewFor(key,w,svg);
+ const defs=el("defs");const marker=el("marker",{id:"arrow-"+key,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:"auto",markerUnits:"userSpaceOnUse"});marker.append(el("path",{d:"M0 0 L7 3.5 L0 7 Z",fill:"#76889c"}));defs.append(marker);svg.append(defs);
+ const layer=el("g");svg.append(layer);const transform=()=>layer.setAttribute("transform","translate("+v.x+" "+v.y+") scale("+v.scale+")");transform();
+ const colors=["#344252","#574063","#553d35","#414d6e","#254f44","#355477","#5b4d2d"];
+ for(const n of w.nodes.filter(note)){const p=n.parameters||{},x=n.position[0],y=n.position[1],width=Math.max(80,Number(p.width)||160),height=Math.max(80,Number(p.height)||100),g=el("g");g.append(el("rect",{x,y,width,height,rx:9,fill:colors[(Number(p.color)||7)-1]||colors[6],stroke:"#64748b","stroke-opacity":.75}));const lines=String(p.content||n.name).split(/\r?\n/).slice(0,3);lines.forEach((l,i)=>g.append(el("text",{x:x+14,y:y+25+i*18,fill:"#e4ebf3","font-size":i===0?15:12,"font-weight":i===0?600:400},short(l.replace(/^#+\s*/,""),Math.max(12,Math.floor(width/8))))));layer.append(g)}
+ const map=new Map(w.nodes.map(n=>[n.name,n]));const wires=[];const edgeLayer=el("g");layer.append(edgeLayer);
+ for(const [from,channels] of Object.entries(w.connections)){for(const [kind,outputs] of Object.entries(channels)){for(const [oi,output] of outputs.entries()){for(const c of output||[]){const a=map.get(from),b=map.get(c.node);if(!a||!b)continue;const path=el("path",{fill:"none",stroke:kind==="main"?"#76889c":"#a78bfa","stroke-width":1.7,"stroke-opacity":.8,"marker-end":"url(#arrow-"+key+")"});if(kind!=="main")path.setAttribute("stroke-dasharray","6 5");edgeLayer.append(path);wires.push({a,b,path,oi})}}}}
+ function updateWires(){for(const {a,b,path,oi} of wires){const x=a.position[0]+35,y=a.position[1]+oi*12,X=b.position[0]-35,Y=b.position[1],d=Math.max(45,Math.abs(X-x)*.4);path.setAttribute("d","M "+x+" "+y+" C "+(x+d)+" "+y+" "+(X-d)+" "+Y+" "+X+" "+Y)}}
+ updateWires();let drag=null;
+ for(const n of w.nodes.filter(n=>!note(n))){const g=el("g",{class:"node",transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.append(el("title",{},n.name+" · "+n.type));g.append(el("rect",{x:-35,y:-35,width:70,height:70,rx:12,fill:"#142032",stroke:state.selected===n.name?"#fb923c":"#94a3b8","stroke-width":state.selected===n.name?3:1.5}));const kind=n.type.split(".").pop()||n.type;g.append(el("text",{x:0,y:5,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#dbeafe"},short(kind,9)));g.append(el("circle",{cx:-35,cy:0,r:3.5,fill:"#b8c5d4"}));g.append(el("circle",{cx:35,cy:0,r:3.5,fill:"#b8c5d4"}));g.append(el("text",{x:0,y:52,"text-anchor":"middle","font-size":12,fill:"#e6edf5"},short(n.name,28)));layer.append(g);
+ g.addEventListener("pointerdown",e=>{e.stopPropagation();state.selected=n.name;$("selection").textContent=n.name+" · "+kind;if(key!=="after")return;drag={n,g,sx:e.clientX,sy:e.clientY,x:n.position[0],y:n.position[1]};svg.setPointerCapture(e.pointerId)});
+ }
+ let pan=null;svg.addEventListener("pointerdown",e=>{pan={x:v.x,y:v.y,sx:e.clientX,sy:e.clientY};svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener("pointermove",e=>{if(drag){drag.n.position=[Math.round((drag.x+(e.clientX-drag.sx)/v.scale)/16)*16,Math.round((drag.y+(e.clientY-drag.sy)/v.scale)/16)*16];drag.g.setAttribute("transform","translate("+drag.n.position[0]+" "+drag.n.position[1]+")");updateWires()}else if(pan){v.x=pan.x+e.clientX-pan.sx;v.y=pan.y+e.clientY-pan.sy;transform()}});
+ const finish=()=>{if(drag){drag=null;verifyNow()}pan=null};svg.addEventListener("pointerup",finish);svg.addEventListener("pointercancel",finish);svg.addEventListener("lostpointercapture",finish);
+ svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,next=Math.max(.003,Math.min(3,v.scale*Math.exp(-e.deltaY*.0015)));v.x=x-(x-v.x)*next/v.scale;v.y=y-(y-v.y)*next/v.scale;v.scale=next;transform()},{passive:false});
+}
+function render(){$("canvases").replaceChildren();if(!state.before)return;$("canvases").classList.toggle("split",state.mode==="both");if(state.mode!=="after")draw("before",state.before);if(state.mode!=="before")draw("after",state.after)}
+$("file").addEventListener("change",async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024)throw Error("Файл перевищує 20 МБ");load(JSON.parse(await f.text()))}catch(err){status(err.message,false)}finally{e.target.value=""}});
+$("demo").addEventListener("click",()=>{try{load(DEMO)}catch(e){status(e.message,false)}});
+$("suggest").addEventListener("click",()=>{try{$("plan").value=JSON.stringify(proposePlan(state.before),null,2);status("Запропоновано групи за назвами і типами нод. Відредагуйте план за бізнес-логікою.")}catch(e){status(e.message,false)}});
+$("layout").addEventListener("click",applyLayout);
+$("reset").addEventListener("click",()=>{state.after=JSON.parse(JSON.stringify(state.before));state.views.clear();render();verifyNow();status("Відновлено початкові координати.")});
+$("fit").addEventListener("click",()=>{state.views.clear();render()});
+$("mode").addEventListener("change",e=>{state.mode=e.target.value;state.views.clear();render()});
+$("search").addEventListener("input",e=>{state.query=e.target.value.trim().toLowerCase();render()});
+$("verify").addEventListener("click",()=>{const r=verifyNow();if(r)status("Структурна перевірка пройдена. Це не перевірка виконання в n8n.")});
+$("export").addEventListener("click",()=>{if(!verifyNow())return;const url=URL.createObjectURL(new Blob([JSON.stringify(state.after,null,2)+"\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=safeFileName(state.before.name)+".organized.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+controls();
+</script></body></html>
