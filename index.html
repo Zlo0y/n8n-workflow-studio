@@ -6,10 +6,10 @@
 
 .pane{position:relative}.canvas-metrics{font-size:11px;color:#a8bacf;padding:8px 10px;line-height:1.5;border-top:1px solid #29384a;min-height:34px}.minimap{position:absolute;right:10px;bottom:60px;width:180px;height:112px;background:#101721ed;border:1px solid #526477;border-radius:7px;cursor:crosshair;overflow:hidden;box-shadow:0 2px 8px #0005}.minimap-view{pointer-events:none}.node-icon{pointer-events:none}@media(max-width:900px){.minimap{width:140px;height:87.111px;bottom:72px}}
 </style></head>
-<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.5</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
+<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.6</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
 <div class="toolbar"><label class="upload">Імпорт JSON<input id="file" type="file" accept=".json,application/json" aria-label="Імпорт JSON"></label><button id="demo">Демо</button><button id="layout" class="primary" disabled>Компонувати</button><button id="refine" disabled>Оптимізувати координати</button><button id="fit" disabled>Вмістити</button><button id="reset" disabled>Скинути</button><button id="undo" disabled>↶ Скасувати</button><button id="redo" disabled>↷ Повторити</button><select id="mode" aria-label="Режим перегляду" disabled><option value="before">До</option><option value="after">Після</option><option value="both">Порівняння</option></select><input id="search" type="search" placeholder="Пошук нод" aria-label="Пошук нод" disabled><button id="verify" disabled>Перевірити</button><button id="export" disabled>Експорт JSON</button></div>
 <div class="workspace"><aside><h2>Логічні блоки</h2><small>Групування за назвами й типами. Розгорніть групу, щоб перемістити ноду в інший блок.</small><button id="suggest" disabled>Запропонувати план</button><div class="group-actions"><button id="add-group" disabled>+ Група</button><label class="upload">Імпорт плану<input id="import-plan" type="file" accept=".json,application/json" disabled aria-label="Імпорт плану"></label><button id="export-plan" disabled>Експорт плану</button></div><div id="groups"></div><details id="advanced-plan"><summary>Додатково: JSON-план</summary><textarea id="plan" aria-label="JSON-план групування" disabled spellcheck="false"></textarea></details><h2>Вибрана нода</h2><div id="selection" class="muted">Не вибрано</div><small>Колесо миші: масштаб. Перетягуйте фон для навігації, ноди та заголовки створених блоків у режимі «Після». Undo/Redo зберігає до 30 змін Canvas, але не зміни тексту плану. Експорт блокується при зміні порядку розгалужень.</small></aside><main class="canvaswrap"><h2 id="title">Імпортуйте workflow або відкрийте демо</h2><div id="canvases"></div></main></div>
-<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Canvas v0.5: маршрути наближені до n8n, оптимізуються лише координати нод. Точна геометрія залежить від версії та метаданих n8n. Перетини ліній оцінюються приблизно; великі графи мають обмеження розрахунків. Відсутні метадані типів нод оцінюються евристично. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
+<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Canvas v0.6 · профіль n8n 2.32.7 (стандартний Canvas). Координати — верхній лівий кут; розміри й порти за правилами цього релізу. Метадані нез’єднаних портів, точні межі handle та вигляд окремих типів оцінюються. Перетини ліній оцінюються приблизно; великі графи мають обмеження розрахунків. Відсутні метадані типів нод оцінюються евристично. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
 
 function canonical(x){if(x===null||typeof x!=="object")return JSON.stringify(x);if(Array.isArray(x))return "["+x.map(canonical).join(",")+"]";return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}"}
 
@@ -124,6 +124,8 @@ function proposePlan(w){
  return {groups:[...groups.values()].map((g,i)=>({...g,title:String(i+1).padStart(2,"0")+" · "+g.title}))};
 }
 
+const NATIVE_CANVAS_PROFILE=Object.freeze({release:"2.32.7",sourceCommit:"d41997d2d18fae6d73e3aa4f65d4659431f19769",grid:16,origin:"top-left",mainSize:96,configurationSize:80,minimumAuxiliaryInputs:4,auxiliarySpacing:48,experimentalNdv:false});
+
 function nodeKind(n){return n.type.split(".").pop()||n.type}
 
 function canvasGraph(w){
@@ -148,9 +150,13 @@ function canvasGraph(w){
    const sorted=side=>[...m[side].values()].sort((a,b)=>a.type.localeCompare(b.type)||a.index-b.index);
    const input=sorted("inputs"),output=sorted("outputs");
    const groups={left:input.filter(x=>x.type==="main"),right:output.filter(x=>x.type==="main"),top:output.filter(x=>x.type!=="main"),bottom:input.filter(x=>x.type!=="main")};
-   m.width=Math.max(96,Math.max(groups.top.length,groups.bottom.length)*25+24);
-   m.height=Math.max(96,Math.max(groups.left.length,groups.right.length)*23+24);
-   for(const [side,ports] of Object.entries(groups))ports.forEach((port,i)=>{const horizontal=side==="top"||side==="bottom";const span=(horizontal?m.width:m.height);const offset=(i+1)*span/(ports.length+1)-span/2;port.x=horizontal?offset:(side==="left"?-m.width/2:m.width/2);port.y=horizontal?(side==="top"?-m.height/2:m.height/2):offset;port.anchor=side;port.label=port.type==="main"?mainPortLabel(m.node,port.side,port.index,ports.length):port.type.replace(/^ai_/,"").replaceAll("_"," ");});
+   // Geometry from n8n 2.32.7 calculateNodeSize, standard (non-experimental) canvas.
+   m.configuration=groups.top.length>0;
+   m.configurable=groups.bottom.length>0;
+   const geo=NATIVE_CANVAS_PROFILE;
+   m.width=m.configurable?geo.configurationSize+geo.grid*((m.configuration?1:0)+(Math.max(geo.minimumAuxiliaryInputs,groups.bottom.length)-1)*3):m.configuration?geo.configurationSize:geo.mainSize;
+   m.height=m.configuration?geo.configurationSize:geo.mainSize+Math.max(0,Math.max(groups.left.length,groups.right.length,1)-2)*geo.grid*2;
+   for(const [side,ports] of Object.entries(groups))ports.forEach((port,i)=>{const horizontal=side==="top"||side==="bottom";const span=horizontal?m.width:m.height;const offset=side==="bottom"?geo.configurationSize/2+geo.auxiliarySpacing*i:(i+1)*span/(ports.length+1);port.x=horizontal?offset:side==="left"?0:m.width;port.y=horizontal?(side==="top"?0:m.height):offset;port.anchor=side;port.label=port.type==="main"?mainPortLabel(m.node,port.side,port.index,ports.length):port.type.replace(/^ai_/,"").replaceAll("_"," ");});
    m.ports=[...input,...output];
  }
  return {nodes,edges};
@@ -204,7 +210,8 @@ function nodeGlyph(n){
 }
 
 function viewBounds(w){
- const g=canvasGraph(w);const rects=w.nodes.map(n=>isNote(n)?[n.position[0],n.position[1],Math.max(80,Number(n.parameters?.width)||160),Math.max(80,Number(n.parameters?.height)||100)]:[n.position[0]-g.nodes.get(n.name).width/2-65,n.position[1]-g.nodes.get(n.name).height/2-32,g.nodes.get(n.name).width+130,g.nodes.get(n.name).height+128]);
+ const g=canvasGraph(w);const rects=w.nodes.map(n=>isNote(n)?[n.position[0],n.position[1],Math.max(80,Number(n.parameters?.width)||160),Math.max(80,Number(n.parameters?.height)||100)]:[n.position[0]-65,n.position[1]-32,g.nodes.get(n.name).width+130,g.nodes.get(n.name).height+128]);
+ for(const e of g.edges){const r=routeGeometry(routeEdge(g,e)).bounds;rects.push([r.left,r.top,r.right-r.left,r.bottom-r.top]);}
  if(!rects.length)return {x:0,y:0,width:600,height:360};
  const x=Math.min(...rects.map(r=>r[0]))-80,y=Math.min(...rects.map(r=>r[1]))-80;
  return {x,y,width:Math.max(1,Math.max(...rects.map(r=>r[0]+r[2]))+80-x),height:Math.max(1,Math.max(...rects.map(r=>r[1]+r[3]))+80-y)};
@@ -257,7 +264,7 @@ function rectOverlap(a,b){return a.left<b.right&&b.left<a.right&&a.top<b.bottom&
 
 function boundsTouch(a,b){return a.left<=b.right&&b.left<=a.right&&a.top<=b.bottom&&b.top<=a.bottom}
 
-function nodeRect(m,pad=0){const [x,y]=m.node.position;return {left:x-m.width/2-pad,right:x+m.width/2+pad,top:y-m.height/2-pad,bottom:y+m.height/2+pad}}
+function nodeRect(m,pad=0){const [x,y]=m.node.position;return {left:x-pad,right:x+m.width+pad,top:y-pad,bottom:y+m.height+pad}}
 
 function segmentHitsRect(a,b,r){
  let lo=0,hi=1;for(let k=0;k<2;k++){const min=k?r.top:r.left,max=k?r.bottom:r.right,d=b[k]-a[k];if(!d){if(a[k]<min||a[k]>max)return false;continue}let x=(min-a[k])/d,y=(max-a[k])/d;if(x>y)[x,y]=[y,x];lo=Math.max(lo,x);hi=Math.min(hi,y);if(lo>hi)return false}return true;
@@ -343,7 +350,7 @@ function improveNativeLayout(before,candidate,plan=null){
  return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([name])=>name)};
  const keys=["overlaps","hits","crossings"],better=(m,b)=>keys.every(k=>m[k]===null||m[k]<=b[k])&&keys.some(k=>m[k]!==null&&m[k]<b[k]);
  const deltas=[[0,112],[0,-112],[0,224],[0,-224],[112,0],[-112,0],[224,0],[-224,0],[112,112],[-112,-112]];
- const limit=graph.nodes.size>100||graph.edges.length>150?24:80;let trials=0,moves=0;
+ const limit=graph.nodes.size>100||graph.edges.length>150?48:80;let trials=0,moves=0;
  for(let pass=0;pass<3&&trials<limit;pass++){let changed=false;
   for(const name of priorities()){if(trials>=limit)break;const m=graph.nodes.get(name),old=m.node.position.slice(),oldRect=nodeRect(m,8);let best=null,bestMetrics=metrics,bestRoutes=routes;
    for(const [dx,dy] of deltas){if(trials>=limit)break;trials++;m.node.position=[old[0]+dx,old[1]+dy];if(!allowed(m,oldRect))continue;
@@ -416,9 +423,9 @@ function draw(key,w){const host=document.createElement("section");host.className
  for(const e of graph.edges){const auxiliary=e.sourceType!=="main"||e.targetType!=="main";const path=el("path",{class:"edge",fill:"none",stroke:auxiliary?"#a78bfa":"#8a929e","stroke-width":2,"stroke-opacity":.9,"data-from":e.from,"data-to":e.to,"data-source-index":e.sourceIndex,"data-target-index":e.targetIndex,"data-source-type":e.sourceType,"data-target-type":e.targetType});if(auxiliary)path.setAttribute("stroke-dasharray","6 5");path.append(el("title",{},e.from+" ["+e.sourceType+":"+e.sourceIndex+"] → "+e.to+" ["+e.targetType+":"+e.targetIndex+"]"));edgeLayer.append(path);wires.push({e,path})}
  function updateWires(optimize=true){const routes=calculateRoutes(graph);for(const [i,{path}] of wires.entries()){const route=routes[i].route;path.setAttribute("d",route.path);path.setAttribute("data-route",route.kind)}if(optimize){const m=canvasMetrics(graph,routes);metrics.textContent=metricText(m);metrics.dataset.metrics=JSON.stringify(m);metrics.title="Геометричні оцінки, не перевірка виконання. Перетини спільних кінців не рахуються; — означає пропущений дорогий розрахунок."}}
  updateWires();
- for(const n of w.nodes.filter(n=>!note(n))){const m=graph.nodes.get(n.name),glyph=nodeGlyph(n),kind=nodeKind(n);const g=el("g",{class:"node","data-name":n.name,transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.append(el("title",{},n.name+" · "+n.type));g.append(el("rect",{class:"node-body",x:-m.width/2,y:-m.height/2,width:m.width,height:m.height,rx:12,fill:"#252932",stroke:state.selected===n.name?"#fb923c":"#747b87","stroke-width":state.selected===n.name?3:1.6}));const symbol=el("g",{class:"node-icon",transform:"translate(-24 -24)",fill:"none",stroke:glyph.color,"stroke-width":3.4,"stroke-linecap":"round","stroke-linejoin":"round"});symbol.append(el("path",{d:iconPath(n)}));g.append(symbol);
+ for(const n of w.nodes.filter(n=>!note(n))){const m=graph.nodes.get(n.name),glyph=nodeGlyph(n),kind=nodeKind(n);const g=el("g",{class:"node","data-name":n.name,transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.append(el("title",{},n.name+" · "+n.type));g.append(el("rect",{class:"node-body",x:0,y:0,width:m.width,height:m.height,rx:m.configuration?m.height/2:12,fill:"#252932",stroke:state.selected===n.name?"#fb923c":"#747b87","stroke-width":state.selected===n.name?3:1.6}));const symbol=el("g",{class:"node-icon",transform:"translate("+(m.width/2-24)+" "+(m.height/2-24)+")",fill:"none",stroke:glyph.color,"stroke-width":3.4,"stroke-linecap":"round","stroke-linejoin":"round"});symbol.append(el("path",{d:iconPath(n)}));g.append(symbol);
  for(const p of m.ports){const port=el("g",{class:"port","data-side":p.side,"data-type":p.type,"data-index":p.index,"data-anchor":p.anchor});const aux=p.type!=="main";if(aux)port.append(el("rect",{x:p.x-5,y:p.y-5,width:10,height:10,transform:"rotate(45 "+p.x+" "+p.y+")",fill:"#292637",stroke:"#a78bfa","stroke-width":1.5}));else port.append(el("circle",{cx:p.x,cy:p.y,r:5,fill:p.side==="inputs"?"#252932":"#aab1bb",stroke:"#aab1bb","stroke-width":1.4}));if(p.label){const left=p.anchor==="left",right=p.anchor==="right",top=p.anchor==="top";port.append(el("text",{x:p.x+(left?-10:right?10:0),y:p.y+(left||right?4:top?-13:18),"text-anchor":left?"end":right?"start":"middle","font-size":11,fill:aux?"#c4b5fd":"#b6bdc8"},short(p.label,20)))}port.append(el("title",{},p.side+" "+p.type+":"+p.index));g.append(port)}
- g.append(el("text",{x:0,y:m.height/2+(m.ports.some(p=>p.anchor==="bottom")?41:21),"text-anchor":"middle","font-size":13,"font-weight":600,fill:"#e6edf5"},short(n.name,32)));layer.append(g);nodeElements.set(n.name,g);
+ g.append(el("text",{x:m.width/2,y:m.height+(m.ports.some(p=>p.anchor==="bottom")?41:21),"text-anchor":"middle","font-size":13,"font-weight":600,fill:"#e6edf5"},short(n.name,32)));layer.append(g);nodeElements.set(n.name,g);
  g.addEventListener("pointerdown",e=>{e.stopPropagation();state.selected=n.name;$("selection").textContent=n.name+" · "+kind;if(key!=="after")return;drag={kind:"node",n,g,sx:e.clientX,sy:e.clientY,x:n.position[0],y:n.position[1],saved:false};svg.setPointerCapture(e.pointerId)});
  }
  for(const {n,g,handle} of movableNotes)handle.addEventListener("pointerdown",e=>{e.stopPropagation();drag={kind:"group",n,g,sx:e.clientX,sy:e.clientY,x:n.position[0],y:n.position[1],members:groupMembers(w,state.appliedPlan,n.name).map(member=>({n:member,g:nodeElements.get(member.name),x:member.position[0],y:member.position[1]})),saved:false};svg.setPointerCapture(e.pointerId)});
