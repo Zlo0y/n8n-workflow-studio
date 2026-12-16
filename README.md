@@ -28,3 +28,7 @@ Connected ports use the actual connection type and index. Known IF, Switch, Merg
 ## Studio v0.3
 
 Edit group titles and colors visually, move nodes between groups, add or remove empty groups, and import/export grouping plans. Drag a generated block by its header to move its members. Undo/redo retains up to 30 layout changes; it does not undo plan text edits. Original notes remain locked. Empty groups are omitted on compose. Validation still blocks unsafe workflow exports.
+
+## Studio v0.4
+
+Each canvas has a clickable minimap, local vector type symbols, and approximate geometry metrics: node overlap, edges through other nodes, independent crossing edge pairs, and node bounding area. Main routes try deterministic alternate rounded lanes when obstructed or crossing earlier routes. The heuristic is greedy; shared-endpoint crossings and collinear overlaps are not counted. Expensive calculations are limited above 500 nodes / 700 edges; pair crossing calculations above 250 edges are omitted. During dragging, routes are simplified and refined on release. Group suggestions additionally recognize long dashes and common AI/database types. No changes to workflow connections, core verifier, or network policy.
