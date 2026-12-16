@@ -11,6 +11,8 @@ try{
  page.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url())});
  page.on('pageerror',err=>errors.push(err.message));
  await page.goto(url.href);
+ assert.equal(await page.locator('link[rel="icon"]').count(),1);
+ assert.equal(await page.evaluate(async()=>{const img=new Image();img.src=document.querySelector('link[rel="icon"]').href;await img.decode();return img.naturalWidth===32&&img.naturalHeight===32}),true);
  await page.locator('#demo').click();
  assert.equal(await page.locator('.canvas .node').count(),4);
  await page.locator('#file').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(original))});
