@@ -24,3 +24,7 @@ Tests: node tests/security.mjs; npm install --ignore-scripts --no-save --package
 ## Canvas v0.2
 
 Connected ports use the actual connection type and index. Known IF, Switch, Merge and Loop ports have labels; AI edges use auxiliary top/bottom handles and dashed lines. Backward connections use rounded return routes; node icons are generic glyphs. Unconnected ports are inferred without the n8n node registry, and obstacle avoidance is approximate. This is a visual organizer, not an n8n execution engine.
+
+## Studio v0.3
+
+Edit group titles and colors visually, move nodes between groups, add or remove empty groups, and import/export grouping plans. Drag a generated block by its header to move its members. Undo/redo retains up to 30 layout changes; it does not undo plan text edits. Original notes remain locked. Empty groups are omitted on compose. Validation still blocks unsafe workflow exports.
