@@ -43,6 +43,17 @@ try{
  await page.locator('#layout').click();
  assert.equal(await page.locator('#status').getAttribute('data-kind'),'error');
  await page.locator('#reset').click();
+ const makeNode=(name,type,position,parameters={})=>({id:name,name,type,position,parameters});
+ const fixture={name:'Port routing demo',active:false,nodes:[makeNode('IF','n8n-nodes-base.if',[0,0]),makeNode('Merge','n8n-nodes-base.merge',[320,0]),makeNode('Loop','n8n-nodes-base.splitInBatches',[640,0]),makeNode('Agent','@n8n/n8n-nodes-langchain.agent',[960,0]),makeNode('Model','@n8n/n8n-nodes-langchain.lmChatOpenAi',[960,240])],connections:{IF:{main:[[{node:'Merge',type:'main',index:0}],[{node:'Merge',type:'main',index:1}]]},Merge:{main:[[{node:'Loop',type:'main',index:0}]]},Loop:{main:[[{node:'Agent',type:'main',index:0}],[{node:'Merge',type:'main',index:1}]]},Model:{ai_languageModel:[[{node:'Agent',type:'ai_languageModel',index:0}]]}}};
+ await page.locator('#file').setInputFiles({name:'ports.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ await page.waitForFunction(()=>document.getElementById('title').textContent==='Port routing demo');
+ assert.equal(await page.locator('.edge').count(),6);
+ assert.equal(await page.locator('.node[data-name="IF"] .port[data-side="outputs"][data-type="main"]').count(),2);
+ assert.equal(await page.locator('.node[data-name="Merge"] .port[data-side="inputs"][data-type="main"]').count(),2);
+ assert.equal(await page.locator('.edge[data-from="Loop"][data-to="Merge"][data-route="return"]').count(),1);
+ assert.equal(await page.locator('.edge[data-from="Model"][data-route="aux"][stroke-dasharray]').count(),1);
+ assert.equal(await page.locator('.node[data-name="Agent"] .port[data-anchor="bottom"][data-type="ai_languageModel"]').count(),1);
+ assert.equal(await page.locator('.node[data-name="Model"] .port[data-anchor="top"][data-type="ai_languageModel"]').count(),1);
  assert.deepEqual(errors,[]);
  assert.deepEqual(network,[]);
  console.log('PASS: Chrome import, layout, comparison, search, verified export, reset, untrusted text and zero HTTP requests.');

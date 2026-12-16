@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>n8n Workflow Studio</title><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEVfz9Mavs0an7AViZ0DhJULb3wBcIEHZmwBZW4AZ34KYnIBY2wAYGgbQEsEPU0DQlECLjsBUWMBOUoBMEIBKjcASF0AM0QAKTwuEhYIDhwBGioBBxUAHzEAGy8AFigAECEADBsAChoACRkACRgACBkACBgACBcABxcABxYABhYABhUABRMABBMAAhIAAgUAAATiBhE2AAACqElEQVR42m2T65KrKBSFEQlHjdWKoiZp7h5EEeL7v91Aumv+zHxFWSqrcLn32uC6rndP/vwPpH+nTXBd9NZ20zxNwy/zmOj7fqhvNAsopqekkYuw7btPnOcZM+HFML3AWbNTjiIyFpX+YLR9PhKSR45PMNwFG+Xj8VyWw1rzWS4LnlIsvJpB272Ycvl58asLiSTxikvBF33OLagG8WKL/N72026S9j2V3gQxcMY3LoY7qGYphFz3zRrdQ1gmRm/8GWJkwo+/gpmf9q88bmho6rlGRm+7lkyG0N/BvT/NLvVhlaPl1BQFmrGzdhNSee0/gkPbfdda3UAxFs1YDBCKXemwW72OWRBUMvE3dkVTLriAiGFYxvQFRrmak4dlLJM1rJryqic9ETVXXzBSmGnmCtxnCOu6hmQq44xqQho0dvAqC4QQhKRNhSonAGeCbyganpvFYg8JrMgEQNl8BF8AwKEAtyjDO3dJBgiKGwCgQT+CEcKxyyeoniTmmH6m7AAgPWqTYC7JyHjdLih0BSxRCbvkAbdsZgOaUi+WDmXEF7xuaIJwqvEAk99M+1MHwRhXkRYlJGWyM6FcB5EyRfVHsJnDHas+pqKYMIRoKODLmSNly2651DSs6+l3q4LAUwPhbcCH1Up5v5rwIzDhtTBhVKwxmwgn2GklXjR1OCxtFuyMBR82YxlCGCNED7Nzu6W3cUm96NjCJF/m1RqnePIrnXE7s3tchpyotvebYFK8nHXGpCSk6+526lNMuUzdJJ1g/DvH3G0pJ5vbndu3c0lBfzDREUDbqEPefxyf7Q/O6+X50EJWFLyrPqpn4ns1a8KaNBir8XLZqOzwG1wCj2c4Q8hT54/P8j6dQtVrRCIPr6juX/N/GEiH69dnutN8k7b65f7vTUto3vsH6q5gLUibQtkAAAAASUVORK5CYII="><style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0d1420;color:#e6edf5}*{box-sizing:border-box}body{margin:0}header{padding:16px 22px;border-bottom:1px solid #29384a;display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px;margin:0}small,.muted{color:#a4b4c6;font-size:12px}.pill{font-size:12px;background:#1c3a32;padding:5px 8px;border-radius:6px;color:#a7f3d0}button,select,input,textarea{font:inherit;border:1px solid #41536a;background:#182438;color:#e6edf5;border-radius:6px;padding:8px}button{cursor:pointer}button:disabled,select:disabled,input:disabled,textarea:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#c2412d;border-color:#eb755f}button:hover:not(:disabled){border-color:#f5a28b}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #29384a;align-items:center}.upload{position:relative;display:inline-flex;align-items:center;border:1px solid #41536a;padding:8px;border-radius:6px;background:#182438;cursor:pointer}.upload input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.workspace{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);min-height:65vh}aside{border-right:1px solid #29384a;padding:16px;display:flex;flex-direction:column;gap:12px}h2{font-size:15px;margin:0}textarea{width:100%;min-height:300px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px;line-height:1.5}.canvaswrap{min-width:0;padding:12px}#canvases{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:62vh}#canvases.split{grid-template-columns:repeat(2,minmax(0,1fr))}.pane{min-width:0;border:1px solid #29384a;border-radius:8px;overflow:hidden;background:#121c2b;display:flex;flex-direction:column}.panehead{padding:8px 12px;border-bottom:1px solid #29384a;font-size:12px}.canvas{display:block;width:100%;height:62vh;min-height:340px;background-image:radial-gradient(#52647a55 1px,transparent 1px);background-size:16px 16px;touch-action:none;cursor:grab}.node{cursor:pointer}footer{padding:12px 20px;border-top:1px solid #29384a;display:grid;gap:5px;font-size:13px}[data-kind=ok]{color:#86efac}[data-kind=error]{color:#fca5a5}#title{margin:0 0 10px;overflow-wrap:anywhere}#selection{overflow-wrap:anywhere}@media(max-width:800px){.workspace{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #29384a}textarea{min-height:160px}#canvases.split{grid-template-columns:1fr}.canvas{height:50vh}}</style></head>
-<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.1</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>n8n Workflow Studio</title><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEVfz9Mavs0an7AViZ0DhJULb3wBcIEHZmwBZW4AZ34KYnIBY2wAYGgbQEsEPU0DQlECLjsBUWMBOUoBMEIBKjcASF0AM0QAKTwuEhYIDhwBGioBBxUAHzEAGy8AFigAECEADBsAChoACRkACRgACBkACBgACBcABxcABxYABhYABhUABRMABBMAAhIAAgUAAATiBhE2AAACqElEQVR42m2T65KrKBSFEQlHjdWKoiZp7h5EEeL7v91Aumv+zHxFWSqrcLn32uC6rndP/vwPpH+nTXBd9NZ20zxNwy/zmOj7fqhvNAsopqekkYuw7btPnOcZM+HFML3AWbNTjiIyFpX+YLR9PhKSR45PMNwFG+Xj8VyWw1rzWS4LnlIsvJpB272Ycvl58asLiSTxikvBF33OLagG8WKL/N72026S9j2V3gQxcMY3LoY7qGYphFz3zRrdQ1gmRm/8GWJkwo+/gpmf9q88bmho6rlGRm+7lkyG0N/BvT/NLvVhlaPl1BQFmrGzdhNSee0/gkPbfdda3UAxFs1YDBCKXemwW72OWRBUMvE3dkVTLriAiGFYxvQFRrmak4dlLJM1rJryqic9ETVXXzBSmGnmCtxnCOu6hmQq44xqQho0dvAqC4QQhKRNhSonAGeCbyganpvFYg8JrMgEQNl8BF8AwKEAtyjDO3dJBgiKGwCgQT+CEcKxyyeoniTmmH6m7AAgPWqTYC7JyHjdLih0BSxRCbvkAbdsZgOaUi+WDmXEF7xuaIJwqvEAk99M+1MHwRhXkRYlJGWyM6FcB5EyRfVHsJnDHas+pqKYMIRoKODLmSNly2651DSs6+l3q4LAUwPhbcCH1Up5v5rwIzDhtTBhVKwxmwgn2GklXjR1OCxtFuyMBR82YxlCGCNED7Nzu6W3cUm96NjCJF/m1RqnePIrnXE7s3tchpyotvebYFK8nHXGpCSk6+526lNMuUzdJJ1g/DvH3G0pJ5vbndu3c0lBfzDREUDbqEPefxyf7Q/O6+X50EJWFLyrPqpn4ns1a8KaNBir8XLZqOzwG1wCj2c4Q8hT54/P8j6dQtVrRCIPr6juX/N/GEiH69dnutN8k7b65f7vTUto3vsH6q5gLUibQtkAAAAASUVORK5CYII="><style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0d1420;color:#e6edf5}*{box-sizing:border-box}body{margin:0}header{padding:16px 22px;border-bottom:1px solid #29384a;display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px;margin:0}small,.muted{color:#a4b4c6;font-size:12px}.pill{font-size:12px;background:#1c3a32;padding:5px 8px;border-radius:6px;color:#a7f3d0}button,select,input,textarea{font:inherit;border:1px solid #41536a;background:#182438;color:#e6edf5;border-radius:6px;padding:8px}button{cursor:pointer}button:disabled,select:disabled,input:disabled,textarea:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#c2412d;border-color:#eb755f}button:hover:not(:disabled){border-color:#f5a28b}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #29384a;align-items:center}.upload{position:relative;display:inline-flex;align-items:center;border:1px solid #41536a;padding:8px;border-radius:6px;background:#182438;cursor:pointer}.upload input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.workspace{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);min-height:65vh}aside{border-right:1px solid #29384a;padding:16px;display:flex;flex-direction:column;gap:12px}h2{font-size:15px;margin:0}textarea{width:100%;min-height:300px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px;line-height:1.5}.canvaswrap{min-width:0;padding:12px}#canvases{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:62vh}#canvases.split{grid-template-columns:repeat(2,minmax(0,1fr))}.pane{min-width:0;border:1px solid #29384a;border-radius:8px;overflow:hidden;background:#121c2b;display:flex;flex-direction:column}.panehead{padding:8px 12px;border-bottom:1px solid #29384a;font-size:12px}.canvas{display:block;width:100%;height:62vh;min-height:340px;background-image:radial-gradient(#52647a55 1px,transparent 1px);background-size:16px 16px;touch-action:none;cursor:grab}.node{cursor:pointer}footer{padding:12px 20px;border-top:1px solid #29384a;display:grid;gap:5px;font-size:13px}[data-kind=ok]{color:#86efac}[data-kind=error]{color:#fca5a5}#title{margin:0 0 10px;overflow-wrap:anywhere}#selection{overflow-wrap:anywhere}@media(max-width:800px){.workspace{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #29384a}textarea{min-height:160px}#canvases.split{grid-template-columns:1fr}.canvas{height:50vh}}
+.canvas{background-color:#191b21;background-image:radial-gradient(#51535d66 1px,transparent 1px)}.edge{pointer-events:stroke}.edge:hover{stroke:#ff8b72;stroke-width:3}.port{pointer-events:none}.node-body{filter:none}.node:hover .node-body{stroke:#aab3bf}.node text{user-select:none}
+</style></head>
+<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.2</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
 <div class="toolbar"><label class="upload">Імпорт JSON<input id="file" type="file" accept=".json,application/json" aria-label="Імпорт JSON"></label><button id="demo">Демо</button><button id="layout" class="primary" disabled>Компонувати</button><button id="fit" disabled>Вмістити</button><button id="reset" disabled>Скинути</button><select id="mode" aria-label="Режим перегляду" disabled><option value="before">До</option><option value="after">Після</option><option value="both">Порівняння</option></select><input id="search" type="search" placeholder="Пошук нод" aria-label="Пошук нод" disabled><button id="verify" disabled>Перевірити</button><button id="export" disabled>Експорт JSON</button></div>
 <div class="workspace"><aside><h2>Логічні блоки</h2><small>Пропозиція за назвами й типами, не AI-аналіз. Відредагуйте JSON-план: кожна звичайна нода має належати до одного блоку.</small><button id="suggest" disabled>Запропонувати план</button><textarea id="plan" aria-label="JSON-план групування" disabled spellcheck="false"></textarea><h2>Вибрана нода</h2><div id="selection" class="muted">Не вибрано</div><small>Колесо миші: масштаб. Перетягуйте фон для навігації, ноди лише у режимі «Після». Експорт блокується при зміні порядку розгалужень.</small></aside><main class="canvaswrap"><h2 id="title">Імпортуйте workflow або відкрийте демо</h2><div id="canvases"></div></main></div>
-<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Це приблизний Canvas, не редактор n8n. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
+<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Canvas наближено до n8n: порти за індексами, AI-з’єднання, зворотні лінії. Відсутні метадані типів нод оцінюються евристично. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
 
 function canonical(x){if(x===null||typeof x!=="object")return JSON.stringify(x);if(Array.isArray(x))return "["+x.map(canonical).join(",")+"]";return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}"}
 
@@ -100,7 +102,7 @@ function audit(w){const a=inspect(w);return {nodes:w.nodes.length,executable:w.n
 
 function classify(n){
  const name=n.name.trim();const match=name.match(/^([A-Z][A-Z0-9 _]{1,30})\s+-\s+/);
- if(match)return {title:match[1].trim(),color:7};
+ if(match){const title=match[1].trim();return {title,color:/ERROR|HISTORY/.test(title)?3:/CREATE|DRAFT|BATCH/.test(title)?4:/CACHE|UA|WC|PL/.test(title)?5:/ATTR|CAT|TERM/.test(title)?6:7};}
  if(/trigger$/i.test(n.type)||/^(start|manual|config|languages?)/i.test(name))return {title:"Запуск і конфігурація",color:7};
  if(/audit|error|failure|blocked/i.test(name))return {title:"Журнал та помилки",color:3};
  if(/report|summary|download.*xlsx/i.test(name))return {title:"Звіти",color:5};
@@ -116,8 +118,89 @@ function proposePlan(w){
  return {groups:[...groups.values()].map((g,i)=>({...g,title:String(i+1).padStart(2,"0")+" · "+g.title}))};
 }
 
+function nodeKind(n){return n.type.split(".").pop()||n.type}
+
+function canvasGraph(w){
+ const nodes=new Map(w.nodes.filter(n=>!isNote(n)).map(n=>[n.name,{node:n,inputs:new Map(),outputs:new Map()}]));
+ const edges=[];
+ const key=(type,index)=>type+":"+index;
+ const add=(m,side,type,index)=>{const ports=m[side],k=key(type,index);if(!ports.has(k))ports.set(k,{type,index,side});};
+ for(const [from,channels] of Object.entries(w.connections))for(const [type,outputs] of Object.entries(channels))for(const [index,targets] of outputs.entries()){
+   const a=nodes.get(from);if(!a)continue;
+   if(type==="main")add(a,"outputs",type,index);
+   for(const c of targets||[]){const b=nodes.get(c.node);if(!b)continue;add(a,"outputs",type,index);add(b,"inputs",c.type,c.index);edges.push({from,to:c.node,sourceType:type,sourceIndex:index,targetType:c.type,targetIndex:c.index})}
+ }
+ for(const m of nodes.values()){
+   const k=nodeKind(m.node).toLowerCase(),p=m.node.parameters||{},trigger=/trigger$|^webhook$/.test(k);
+   const aiOnly=m.outputs.size>0&&[...m.outputs.values()].every(x=>x.type.startsWith("ai_"))&&![...m.inputs.values()].some(x=>x.type==="main");
+   if(!trigger&&!aiOnly)add(m,"inputs","main",0);
+   if(!aiOnly&&!/^(respondtowebhook|stopanderror)$/.test(k))add(m,"outputs","main",0);
+   if(k==="if"||k==="splitinbatches"||k==="filter"&&m.node.onError==="continueErrorOutput")add(m,"outputs","main",1);
+   if(k==="merge"){const count=Number(p.numberInputs)||2;for(let i=0;i<Math.min(64,Math.max(2,count));i++)add(m,"inputs","main",i)}
+   if(k==="switch"){const count=p.mode==="expression"?Number(p.numberOutputs)||0:Array.isArray(p.rules?.values)?p.rules.values.length+(p.options?.fallbackOutput==="extra"?1:0):Array.isArray(p.rules?.rules)?p.rules.rules.length:0;for(let i=0;i<Math.min(64,count);i++)add(m,"outputs","main",i)}
+   if(m.node.onError==="continueErrorOutput"){const main=[...m.outputs.values()].filter(x=>x.type==="main");if(main.length===1)add(m,"outputs","main",1)}
+   const sorted=side=>[...m[side].values()].sort((a,b)=>a.type.localeCompare(b.type)||a.index-b.index);
+   const input=sorted("inputs"),output=sorted("outputs");
+   const groups={left:input.filter(x=>x.type==="main"),right:output.filter(x=>x.type==="main"),top:output.filter(x=>x.type!=="main"),bottom:input.filter(x=>x.type!=="main")};
+   m.width=Math.max(96,Math.max(groups.top.length,groups.bottom.length)*25+24);
+   m.height=Math.max(96,Math.max(groups.left.length,groups.right.length)*23+24);
+   for(const [side,ports] of Object.entries(groups))ports.forEach((port,i)=>{const horizontal=side==="top"||side==="bottom";const span=(horizontal?m.width:m.height);const offset=(i+1)*span/(ports.length+1)-span/2;port.x=horizontal?offset:(side==="left"?-m.width/2:m.width/2);port.y=horizontal?(side==="top"?-m.height/2:m.height/2):offset;port.anchor=side;port.label=port.type==="main"?mainPortLabel(m.node,port.side,port.index,ports.length):port.type.replace(/^ai_/,"").replaceAll("_"," ");});
+   m.ports=[...input,...output];
+ }
+ return {nodes,edges};
+}
+
+function mainPortLabel(n,side,index,count){
+ const k=nodeKind(n).toLowerCase();
+ if(side==="outputs"){if(k==="if")return ["true","false"][index]??String(index+1);if(k==="splitinbatches")return ["done","loop"][index]??String(index+1);if(k==="switch"){const r=n.parameters?.rules?.values?.[index];return r?.renameOutput&&typeof r.outputKey==="string"?r.outputKey:""+index}if(n.onError==="continueErrorOutput"&&index===count-1&&count>1&&k!=="filter")return "error";}
+ if(side==="inputs"&&k==="merge")return "Input "+(index+1);
+ return count>1?String(index+1):"";
+}
+
+function endpoint(m,side,type,index){const p=m[side].get(type+":"+index);if(!p)throw Error("Missing canvas port");return {x:m.node.position[0]+p.x,y:m.node.position[1]+p.y,anchor:p.anchor}}
+
+function roundedPath(points,radius=16){
+ const p=points.filter((a,i)=>i===0||a[0]!==points[i-1][0]||a[1]!==points[i-1][1]);
+ let d="M "+p[0].join(" ");
+ for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1],u=Math.hypot(b[0]-a[0],b[1]-a[1]),v=Math.hypot(c[0]-b[0],c[1]-b[1]),r=Math.min(radius,u/2,v/2);
+ if(!r)continue;
+ const q=[b[0]+(a[0]-b[0])*r/u,b[1]+(a[1]-b[1])*r/u],s=[b[0]+(c[0]-b[0])*r/v,b[1]+(c[1]-b[1])*r/v];d+=" L "+q.join(" ")+" Q "+b.join(" ")+" "+s.join(" ")}
+ return d+" L "+p[p.length-1].join(" ");
+}
+
+function routeEdge(graph,e){
+ const a=graph.nodes.get(e.from),b=graph.nodes.get(e.to),s=endpoint(a,"outputs",e.sourceType,e.sourceIndex),t=endpoint(b,"inputs",e.targetType,e.targetIndex);
+ if(s.anchor==="right"&&t.anchor==="left"){
+  if(t.x>=s.x+32&&e.from!==e.to){const d=Math.max(24,(t.x-s.x)*.5);return {kind:"forward",path:`M ${s.x} ${s.y} C ${s.x+d} ${s.y} ${t.x-d} ${t.y} ${t.x} ${t.y}`}}
+  const low=Math.max(a.node.position[1]+a.height/2,b.node.position[1]+b.height/2)+86+e.sourceIndex*12;
+  return {kind:"return",path:roundedPath([[s.x,s.y],[s.x+32,s.y],[s.x+32,low],[t.x-32,low],[t.x-32,t.y],[t.x,t.y]])};
+ }
+ if(s.anchor==="top"&&t.anchor==="bottom"){
+  if(s.y>=t.y+32){const d=Math.max(28,(s.y-t.y)*.5);return {kind:"aux",path:`M ${s.x} ${s.y} C ${s.x} ${s.y-d} ${t.x} ${t.y+d} ${t.x} ${t.y}`}}
+  const lane=Math.max(a.node.position[0]+a.width/2,b.node.position[0]+b.width/2)+52;
+  return {kind:"aux",path:roundedPath([[s.x,s.y],[s.x,s.y-32],[lane,s.y-32],[lane,t.y+32],[t.x,t.y+32],[t.x,t.y]])};
+ }
+ const dirs={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]},u=dirs[s.anchor],v=dirs[t.anchor],d=Math.max(40,Math.hypot(t.x-s.x,t.y-s.y)*.35);
+ return {kind:"aux",path:`M ${s.x} ${s.y} C ${s.x+u[0]*d} ${s.y+u[1]*d} ${t.x+v[0]*d} ${t.y+v[1]*d} ${t.x} ${t.y}`};
+}
+
+function nodeGlyph(n){
+ const k=nodeKind(n).toLowerCase();
+ if(/trigger$|^webhook$/.test(k))return {icon:"▶",color:"#f97316"};
+ if(/code|function/.test(k))return {icon:"{ }",color:"#f59e0b"};
+ if(k==="if"||k==="switch"||k==="filter")return {icon:"⑂",color:"#4ade80"};
+ if(k==="merge")return {icon:"⋈",color:"#60a5fa"};
+ if(k==="splitinbatches")return {icon:"↻",color:"#2dd4bf"};
+ if(/http|webhook/.test(k))return {icon:"◎",color:"#60a5fa"};
+ if(/postgres|mysql|sql|mongo|redis|database|datatable/.test(k))return {icon:"▤",color:"#38bdf8"};
+ if(/xml|json|file|spreadsheet/.test(k))return {icon:"▧",color:"#a78bfa"};
+ if(/agent|model|openai|memory|tool|chain/.test(k))return {icon:"✦",color:"#c4b5fd"};
+ if(k==="noop")return {icon:"→",color:"#cbd5e1"};
+ return {icon:"◇",color:"#94a3b8"};
+}
+
 function viewBounds(w){
- const rects=w.nodes.map(n=>n.type==="n8n-nodes-base.stickyNote"?[n.position[0],n.position[1],Math.max(80,Number(n.parameters?.width)||160),Math.max(80,Number(n.parameters?.height)||100)]:[n.position[0]-70,n.position[1]-45,140,120]);
+ const g=canvasGraph(w);const rects=w.nodes.map(n=>isNote(n)?[n.position[0],n.position[1],Math.max(80,Number(n.parameters?.width)||160),Math.max(80,Number(n.parameters?.height)||100)]:[n.position[0]-g.nodes.get(n.name).width/2-65,n.position[1]-g.nodes.get(n.name).height/2-32,g.nodes.get(n.name).width+130,g.nodes.get(n.name).height+128]);
  if(!rects.length)return {x:0,y:0,width:600,height:360};
  const x=Math.min(...rects.map(r=>r[0]))-80,y=Math.min(...rects.map(r=>r[1]))-80;
  return {x,y,width:Math.max(1,Math.max(...rects.map(r=>r[0]+r[2]))+80-x),height:Math.max(1,Math.max(...rects.map(r=>r[1]+r[3]))+80-y)};
@@ -141,15 +224,16 @@ function applyLayout(){try{const plan=JSON.parse($("plan").value);const r=organi
 function viewFor(key,w,svg){if(state.views.has(key))return state.views.get(key);const b=viewBounds(w),r=svg.getBoundingClientRect();const scale=Math.max(.003,Math.min(1.3,r.width/b.width,r.height/b.height));const v={scale,x:(r.width-b.width*scale)/2-b.x*scale,y:(r.height-b.height*scale)/2-b.y*scale};state.views.set(key,v);return v}
 function draw(key,w){const host=document.createElement("section");host.className="pane";const head=document.createElement("div");head.className="panehead";head.textContent=(key==="before"?"Оригінал":"Після компонування")+" · "+w.nodes.length+" нод";host.append(head);
  const svg=el("svg",{class:"canvas",role:"img","aria-label":head.textContent,tabindex:"0"});host.append(svg);$("canvases").append(host);const v=viewFor(key,w,svg);
- const defs=el("defs");const marker=el("marker",{id:"arrow-"+key,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:"auto",markerUnits:"userSpaceOnUse"});marker.append(el("path",{d:"M0 0 L7 3.5 L0 7 Z",fill:"#76889c"}));defs.append(marker);svg.append(defs);
  const layer=el("g");svg.append(layer);const transform=()=>layer.setAttribute("transform","translate("+v.x+" "+v.y+") scale("+v.scale+")");transform();
- const colors=["#344252","#574063","#553d35","#414d6e","#254f44","#355477","#5b4d2d"];
- for(const n of w.nodes.filter(note)){const p=n.parameters||{},x=n.position[0],y=n.position[1],width=Math.max(80,Number(p.width)||160),height=Math.max(80,Number(p.height)||100),g=el("g");g.append(el("rect",{x,y,width,height,rx:9,fill:colors[(Number(p.color)||7)-1]||colors[6],stroke:"#64748b","stroke-opacity":.75}));const lines=String(p.content||n.name).split(/\r?\n/).slice(0,3);lines.forEach((l,i)=>g.append(el("text",{x:x+14,y:y+25+i*18,fill:"#e4ebf3","font-size":i===0?15:12,"font-weight":i===0?600:400},short(l.replace(/^#+\s*/,""),Math.max(12,Math.floor(width/8))))));layer.append(g)}
- const map=new Map(w.nodes.map(n=>[n.name,n]));const wires=[];const edgeLayer=el("g");layer.append(edgeLayer);
- for(const [from,channels] of Object.entries(w.connections)){for(const [kind,outputs] of Object.entries(channels)){for(const [oi,output] of outputs.entries()){for(const c of output||[]){const a=map.get(from),b=map.get(c.node);if(!a||!b)continue;const path=el("path",{fill:"none",stroke:kind==="main"?"#76889c":"#a78bfa","stroke-width":1.7,"stroke-opacity":.8,"marker-end":"url(#arrow-"+key+")"});if(kind!=="main")path.setAttribute("stroke-dasharray","6 5");edgeLayer.append(path);wires.push({a,b,path,oi})}}}}
- function updateWires(){for(const {a,b,path,oi} of wires){const x=a.position[0]+35,y=a.position[1]+oi*12,X=b.position[0]-35,Y=b.position[1],d=Math.max(45,Math.abs(X-x)*.4);path.setAttribute("d","M "+x+" "+y+" C "+(x+d)+" "+y+" "+(X-d)+" "+Y+" "+X+" "+Y)}}
+ const colors=["#374151","#6b3e68","#8b4545","#28624c","#335e88","#624d91","#75602f"];
+ for(const n of w.nodes.filter(note)){const p=n.parameters||{},x=n.position[0],y=n.position[1],width=Math.max(80,Number(p.width)||160),height=Math.max(80,Number(p.height)||100),g=el("g");g.append(el("rect",{x,y,width,height,rx:5,"fill-opacity":.32,fill:colors[(Number(p.color)||7)-1]||colors[6],stroke:colors[(Number(p.color)||7)-1]||colors[6],"stroke-opacity":.9}));const lines=String(p.content||n.name).split(/\r?\n/).slice(0,3);lines.forEach((l,i)=>g.append(el("text",{x:x+14,y:y+25+i*18,fill:"#e4ebf3","font-size":i===0?15:12,"font-weight":i===0?600:400},short(l.replace(/^#+\s*/,""),Math.max(12,Math.floor(width/8))))));layer.append(g)}
+ const graph=canvasGraph(w),wires=[],edgeLayer=el("g");layer.append(edgeLayer);
+ for(const e of graph.edges){const auxiliary=e.sourceType!=="main"||e.targetType!=="main";const path=el("path",{class:"edge",fill:"none",stroke:auxiliary?"#a78bfa":"#8a929e","stroke-width":2,"stroke-opacity":.9,"data-from":e.from,"data-to":e.to,"data-source-index":e.sourceIndex,"data-target-index":e.targetIndex,"data-source-type":e.sourceType,"data-target-type":e.targetType});if(auxiliary)path.setAttribute("stroke-dasharray","6 5");path.append(el("title",{},e.from+" ["+e.sourceType+":"+e.sourceIndex+"] → "+e.to+" ["+e.targetType+":"+e.targetIndex+"]"));edgeLayer.append(path);wires.push({e,path})}
+ function updateWires(){for(const {e,path} of wires){const route=routeEdge(graph,e);path.setAttribute("d",route.path);path.setAttribute("data-route",route.kind)}}
  updateWires();let drag=null;
- for(const n of w.nodes.filter(n=>!note(n))){const g=el("g",{class:"node",transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.append(el("title",{},n.name+" · "+n.type));g.append(el("rect",{x:-35,y:-35,width:70,height:70,rx:12,fill:"#142032",stroke:state.selected===n.name?"#fb923c":"#94a3b8","stroke-width":state.selected===n.name?3:1.5}));const kind=n.type.split(".").pop()||n.type;g.append(el("text",{x:0,y:5,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#dbeafe"},short(kind,9)));g.append(el("circle",{cx:-35,cy:0,r:3.5,fill:"#b8c5d4"}));g.append(el("circle",{cx:35,cy:0,r:3.5,fill:"#b8c5d4"}));g.append(el("text",{x:0,y:52,"text-anchor":"middle","font-size":12,fill:"#e6edf5"},short(n.name,28)));layer.append(g);
+ for(const n of w.nodes.filter(n=>!note(n))){const m=graph.nodes.get(n.name),glyph=nodeGlyph(n),kind=nodeKind(n);const g=el("g",{class:"node","data-name":n.name,transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.append(el("title",{},n.name+" · "+n.type));g.append(el("rect",{class:"node-body",x:-m.width/2,y:-m.height/2,width:m.width,height:m.height,rx:12,fill:"#252932",stroke:state.selected===n.name?"#fb923c":"#747b87","stroke-width":state.selected===n.name?3:1.6}));g.append(el("text",{x:0,y:12,"text-anchor":"middle","font-size":36,"font-weight":600,fill:glyph.color},glyph.icon));
+ for(const p of m.ports){const port=el("g",{class:"port","data-side":p.side,"data-type":p.type,"data-index":p.index,"data-anchor":p.anchor});const aux=p.type!=="main";if(aux)port.append(el("rect",{x:p.x-5,y:p.y-5,width:10,height:10,transform:"rotate(45 "+p.x+" "+p.y+")",fill:"#292637",stroke:"#a78bfa","stroke-width":1.5}));else port.append(el("circle",{cx:p.x,cy:p.y,r:5,fill:p.side==="inputs"?"#252932":"#aab1bb",stroke:"#aab1bb","stroke-width":1.4}));if(p.label){const left=p.anchor==="left",right=p.anchor==="right",top=p.anchor==="top";port.append(el("text",{x:p.x+(left?-10:right?10:0),y:p.y+(left||right?4:top?-13:18),"text-anchor":left?"end":right?"start":"middle","font-size":11,fill:aux?"#c4b5fd":"#b6bdc8"},short(p.label,20)))}port.append(el("title",{},p.side+" "+p.type+":"+p.index));g.append(port)}
+ g.append(el("text",{x:0,y:m.height/2+(m.ports.some(p=>p.anchor==="bottom")?41:21),"text-anchor":"middle","font-size":13,"font-weight":600,fill:"#e6edf5"},short(n.name,32)));layer.append(g);
  g.addEventListener("pointerdown",e=>{e.stopPropagation();state.selected=n.name;$("selection").textContent=n.name+" · "+kind;if(key!=="after")return;drag={n,g,sx:e.clientX,sy:e.clientY,x:n.position[0],y:n.position[1]};svg.setPointerCapture(e.pointerId)});
  }
  let pan=null;svg.addEventListener("pointerdown",e=>{pan={x:v.x,y:v.y,sx:e.clientX,sy:e.clientY};svg.setPointerCapture(e.pointerId)});
