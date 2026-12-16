@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const data=readFileSync(new URL('../index.html',import.meta.url));
 const html=data.toString('utf8');
 const blob=createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex');
-assert.equal(blob,'f295b9103d4c9f3863a2e873662bd7a3b6ea3b62','Unexpected editor version; review and update the approved hash explicitly.');
+assert.equal(blob,'8fdcbc82ca803b9fdb7b727077f8ad307b586fcc','Unexpected editor version; review and update the approved hash explicitly.');
 assert.match(html,/default-src 'none'/);
 assert.match(html,/connect-src 'none'/);
 assert.match(html,/form-action 'none'/);

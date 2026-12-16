@@ -8,10 +8,10 @@
 
 #smart-report{max-height:240px;overflow:auto;line-height:1.5;overflow-wrap:anywhere}#smart-report>div{padding:5px 0;border-bottom:1px solid #314055}
 </style></head>
-<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.7</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
+<body><header><h1>n8n Workflow Studio</h1><span class="pill">Offline · v0.8</span><small>JSON обробляється в браузері · без AI та n8n API</small></header>
 <div class="toolbar"><label class="upload">Імпорт JSON<input id="file" type="file" accept=".json,application/json" aria-label="Імпорт JSON"></label><button id="demo">Демо</button><select id="layout-strategy" aria-label="Стратегія компонування" disabled><option value="smart">Smart Layout</option><option value="classic">Класична</option></select><button id="layout" class="primary" disabled>Компонувати</button><button id="refine" disabled>Оптимізувати координати</button><button id="fit" disabled>Вмістити</button><button id="reset" disabled>Скинути</button><button id="undo" disabled>↶ Скасувати</button><button id="redo" disabled>↷ Повторити</button><select id="mode" aria-label="Режим перегляду" disabled><option value="before">До</option><option value="after">Після</option><option value="both">Порівняння</option></select><input id="search" type="search" placeholder="Пошук нод" aria-label="Пошук нод" disabled><button id="verify" disabled>Перевірити</button><button id="export" disabled>Експорт JSON</button></div>
 <div class="workspace"><aside><h2>Логічні блоки</h2><small>Групування за назвами й типами. Розгорніть групу, щоб перемістити ноду в інший блок.</small><button id="suggest" disabled>Запропонувати план</button><div class="group-actions"><button id="add-group" disabled>+ Група</button><label class="upload">Імпорт плану<input id="import-plan" type="file" accept=".json,application/json" disabled aria-label="Імпорт плану"></label><button id="export-plan" disabled>Експорт плану</button></div><div id="groups"></div><details id="advanced-plan"><summary>Додатково: JSON-план</summary><textarea id="plan" aria-label="JSON-план групування" disabled spellcheck="false"></textarea></details><details><summary>Звіт Smart Layout</summary><div id="smart-report" class="muted">Ще не сформовано.</div><small>Звіт порівнює варіанти до фінальної оптимізації координат. Допустимі компроміси перетинів обмежено 5% (мінімум 1, якщо початкове значення ненульове).</small></details><h2>Вибрана нода</h2><div id="selection" class="muted">Не вибрано</div><small>Колесо миші: масштаб. Перетягуйте фон для навігації, ноди та заголовки створених блоків у режимі «Після». Undo/Redo зберігає до 30 змін Canvas, але не зміни тексту плану. Експорт блокується при зміні порядку розгалужень.</small></aside><main class="canvaswrap"><h2 id="title">Імпортуйте workflow або відкрийте демо</h2><div id="canvases"></div></main></div>
-<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Canvas v0.7 · профіль n8n 2.32.7 (стандартний Canvas). Координати — верхній лівий кут; розміри й порти за правилами цього релізу. Метадані нез’єднаних портів, точні межі handle та вигляд окремих типів оцінюються. Перетини ліній оцінюються приблизно; великі графи мають обмеження розрахунків. Відсутні метадані типів нод оцінюються евристично. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
+<footer><div id="status" role="status">Готово до імпорту. Не завантажуйте конфіденційні дані у неперевірені версії сайту.</div><div id="validation" role="status">Не перевірено</div><small>Canvas v0.8 · профіль n8n 2.32.7 (стандартний Canvas). Координати — верхній лівий кут; розміри й порти за правилами цього релізу. Для підтриманих версій нод використано описані порти релізу; інші оцінюються. Іконки Lucide/Simple Icons та власні символи, не повний набір n8n. Точні межі handle і спеціальні типи залишаються наближеними. Перетини ліній оцінюються приблизно; великі графи мають обмеження розрахунків. Відсутні метадані типів нод оцінюються евристично. Нативні групи не підтримуються; структурна перевірка не гарантує еквівалентність виконання. Не імпортуйте результат у production без погодження.</small></footer><script>function check(ok,msg){if(!ok)throw new Error(msg)}
 
 function canonical(x){if(x===null||typeof x!=="object")return JSON.stringify(x);if(Array.isArray(x))return "["+x.map(canonical).join(",")+"]";return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}"}
 
@@ -130,6 +130,65 @@ const NATIVE_CANVAS_PROFILE=Object.freeze({release:"2.32.7",sourceCommit:"d41997
 
 function nodeKind(n){return n.type.split(".").pop()||n.type}
 
+/* Third-party Lucide icons (adapted to inline SVG): 4efd7845f98665cbc764c055fa90f3ac526ffc90
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+PostgreSQL mark: Simple Icons e435c5fbddb13e490f4746281cda378a3c9e7001, CC0-1.0; trademarks remain subject to their owners' rights. */
+const LICENSED_ICONS=Object.freeze({"manualtrigger":[["path",{"d":"M14 4.1 12 6 M5.1 8l-2.9-.8 M6 12l-1.9 2 M7.2 2.2 8 5.1 M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"}]],"code":[["path",{"d":"m18 16 4-4-4-4 M6 8l-4 4 4 4 M14.5 4l-5 16"}]],"httprequest":[["circle",{"cx":12,"cy":12,"r":10}],["path",{"d":"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20"}]],"xml":[["path",{"d":"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z M14 2v5a1 1 0 0 0 1 1h5 M10 12.5 8 15l2 2.5 M14 12.5l2 2.5-2 2.5"}]],"merge":[["circle",{"cx":18,"cy":18,"r":3}],["circle",{"cx":6,"cy":6,"r":3}],["path",{"d":"M6 21V9a9 9 0 0 0 9 9"}]],"splitinbatches":[["path",{"d":"m2 9 3-3 3 3"}],["path",{"d":"M13 18H7a2 2 0 0 1-2-2V6"}],["path",{"d":"m22 15-3 3-3-3"}],["path",{"d":"M11 6h6a2 2 0 0 1 2 2v10"}]],"converttofile":[["path",{"d":"M14 2v5a1 1 0 0 0 1 1h5 M4 9.344V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-1.821-1.172 M7 12l-3 3 M7 18l-3-3h8"}]],"wait":[["circle",{"cx":12,"cy":12,"r":10}],["path",{"d":"M12 6v6l4 2"}]],"filter":[["path",{"d":"M2 5h20 M6 12h12 M9 19h6"}]],"postgres":[["path",{"d":"M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"}]]});
+
+function nodeMetadata(n){
+ if(!n.type.startsWith("n8n-nodes-base."))return null;
+ const k=nodeKind(n).toLowerCase(),v=n.typeVersion,p=n.parameters||{};
+ const specs={manualtrigger:[[1],0,1],code:[[1,2],1,1],httprequest:[[3,4,4.1,4.2,4.3,4.4],1,1],xml:[[1],1,1],postgres:[[2,2.1,2.2,2.3,2.4,2.5,2.6,2.7],1,1],converttofile:[[1,1.1],1,1],wait:[[1,1.1],1,1],if:[[1,2,2.1,2.2,2.3],1,2,["true","false"]],filter:[[1,2,2.1,2.2,2.3],1,1,["Kept"]],stopanderror:[[1],1,0]};
+ if(k==="splitinbatches"&&[1,2,3].includes(v))return {inputs:1,outputs:v===1?1:2,labels:v===3?["done","loop"]:v===2?["loop","done"]:[],source:"2.32.7"};
+ if(k==="merge"&&[3,3.1,3.2].includes(v)){const count=Number(p.numberInputs)||2;return {inputs:Math.max(1,Math.min(64,Math.floor(count))),outputs:1,labels:[],source:"2.32.7"}}
+ const s=Object.prototype.hasOwnProperty.call(specs,k)?specs[k]:null;
+ return s&&s[0].includes(v)?{inputs:s[1],outputs:s[2],labels:s[3]||[],source:"2.32.7"}:null;
+}
+function nodeIcon(n){const k=nodeKind(n).toLowerCase(),shapes=n.type.startsWith("n8n-nodes-base.")&&Object.prototype.hasOwnProperty.call(LICENSED_ICONS,k)?LICENSED_ICONS[k]:null;return shapes?{shapes,source:k==="postgres"?"simple-icons":"lucide",size:24,filled:k==="postgres"}:{shapes:[["path",{d:iconPath(n)}]],source:"studio",size:48,filled:false}}
+
 function canvasGraph(w){
  const nodes=new Map(w.nodes.filter(n=>!isNote(n)).map(n=>[n.name,{node:n,inputs:new Map(),outputs:new Map()}]));
  const edges=[];
@@ -143,12 +202,17 @@ function canvasGraph(w){
  for(const m of nodes.values()){
    const k=nodeKind(m.node).toLowerCase(),p=m.node.parameters||{},trigger=/trigger$|^webhook$/.test(k);
    const aiOnly=m.outputs.size>0&&[...m.outputs.values()].every(x=>x.type.startsWith("ai_"))&&![...m.inputs.values()].some(x=>x.type==="main");
+   const meta=nodeMetadata(m.node);m.metadata=meta?"release":"inferred";
+   if(meta){for(let i=0;i<meta.inputs;i++)add(m,"inputs","main",i);for(let i=0;i<meta.outputs;i++)add(m,"outputs","main",i);if(m.node.onError==="continueErrorOutput")add(m,"outputs","main",meta.outputs);
+    if([...m.inputs.values()].some(p=>p.type!=="main"||p.index>=meta.inputs)||[...m.outputs.values()].some(p=>p.type!=="main"||p.index>=meta.outputs+(m.node.onError==="continueErrorOutput"?1:0)))m.metadata="observed-conflict";
+   }else{
    if(!trigger&&!aiOnly)add(m,"inputs","main",0);
    if(!aiOnly&&!/^(respondtowebhook|stopanderror)$/.test(k))add(m,"outputs","main",0);
    if(k==="if"||k==="splitinbatches"||k==="filter"&&m.node.onError==="continueErrorOutput")add(m,"outputs","main",1);
    if(k==="merge"){const count=Number(p.numberInputs)||2;for(let i=0;i<Math.min(64,Math.max(2,count));i++)add(m,"inputs","main",i)}
    if(k==="switch"){const count=p.mode==="expression"?Number(p.numberOutputs)||0:Array.isArray(p.rules?.values)?p.rules.values.length+(p.options?.fallbackOutput==="extra"?1:0):Array.isArray(p.rules?.rules)?p.rules.rules.length:0;for(let i=0;i<Math.min(64,count);i++)add(m,"outputs","main",i)}
    if(m.node.onError==="continueErrorOutput"){const main=[...m.outputs.values()].filter(x=>x.type==="main");if(main.length===1)add(m,"outputs","main",1)}
+   }
    const sorted=side=>[...m[side].values()].sort((a,b)=>a.type.localeCompare(b.type)||a.index-b.index);
    const input=sorted("inputs"),output=sorted("outputs");
    const groups={left:input.filter(x=>x.type==="main"),right:output.filter(x=>x.type==="main"),top:output.filter(x=>x.type!=="main"),bottom:input.filter(x=>x.type!=="main")};
@@ -166,7 +230,7 @@ function canvasGraph(w){
 
 function mainPortLabel(n,side,index,count){
  const k=nodeKind(n).toLowerCase();
- if(side==="outputs"){if(k==="if")return ["true","false"][index]??String(index+1);if(k==="splitinbatches")return ["done","loop"][index]??String(index+1);if(k==="switch"){const r=n.parameters?.rules?.values?.[index];return r?.renameOutput&&typeof r.outputKey==="string"?r.outputKey:""+index}if(n.onError==="continueErrorOutput"&&index===count-1&&count>1&&k!=="filter")return "error";}
+ if(side==="outputs"){const meta=nodeMetadata(n);if(meta){if(n.onError==="continueErrorOutput"&&index===meta.outputs)return "error";if(meta.labels[index]!==undefined)return meta.labels[index];if(k==="splitinbatches"&&meta.outputs===1)return "";}if(k==="if")return ["true","false"][index]??String(index+1);if(k==="splitinbatches")return ["done","loop"][index]??String(index+1);if(k==="switch"){const r=n.parameters?.rules?.values?.[index];return r?.renameOutput&&typeof r.outputKey==="string"?r.outputKey:""+index}if(n.onError==="continueErrorOutput"&&index===count-1&&count>1&&k!=="filter")return "error";}
  if(side==="inputs"&&k==="merge")return "Input "+(index+1);
  return count>1?String(index+1):"";
 }
@@ -275,7 +339,7 @@ function segmentHitsRect(a,b,r){
 function routeGeometry(route){const points=samplePath(route.path);return {...route,points,bounds:pointBounds(points),length:points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0)}}
 
 function routeHits(route,rects){
- let hits=0;for(const r of rects){if(!boundsTouch(route.bounds,r))continue;if(route.points.slice(1).some((p,i)=>segmentHitsRect(route.points[i],p,r)))hits++}return hits;
+ let hits=0;for(const r of rects){if(!boundsTouch(route.bounds,r))continue;for(let i=1;i<route.points.length;i++)if(segmentHitsRect(route.points[i-1],route.points[i],r)){hits++;break}}return hits;
 }
 
 function segmentCross(a,b,c,d){
@@ -335,6 +399,15 @@ function noteRect(n){const [x,y]=n.position;return {left:x,top:y,right:x+Math.ma
 
 function containsRect(outer,inner){return inner.left>=outer.left&&inner.right<=outer.right&&inner.top>=outer.top&&inner.bottom<=outer.bottom}
 
+function metricsAfterMove(graph,routes,metrics,name,oldRect){
+ const moved=graph.nodes.get(name),now=nodeRect(moved),rects=[...graph.nodes].map(([name,m])=>({name,...nodeRect(m)})),affected=new Set(),next=routes.map((r,i)=>{if(r.edge.from===name||r.edge.to===name){affected.add(i);return {edge:r.edge,route:routeGeometry(routeEdge(graph,r.edge))}}return r});
+ const m={...metrics};
+ for(const r of rects)if(r.name!==name)m.overlaps+=Number(rectOverlap(now,r))-Number(rectOverlap(oldRect,r));
+ for(let i=0;i<routes.length;i++){const r=routes[i];if(affected.has(i)){const obstacles=rects.filter(b=>b.name!==r.edge.from&&b.name!==r.edge.to);m.hits+=routeHits(next[i].route,obstacles)-routeHits(r.route,obstacles)}else m.hits+=routeHits(r.route,[now])-routeHits(r.route,[oldRect])}
+ if(m.crossings!==null)for(const i of affected)for(let j=0;j<routes.length;j++){if(i===j||affected.has(j)&&j<i||sharedEndpoint(routes[i].edge,routes[j].edge))continue;m.crossings+=Number(routesCross(next[i].route,next[j].route))-Number(routesCross(routes[i].route,routes[j].route))}
+ m.length=Math.round(next.reduce((s,r)=>s+r.route.length,0));const bounds=pointBounds(rects.flatMap(r=>[[r.left,r.top],[r.right,r.bottom]]));m.area=Math.round((bounds.right-bounds.left)*(bounds.bottom-bounds.top));return {routes:next,metrics:m}
+}
+
 function improveNativeLayout(before,candidate,plan=null){
  verify(before,candidate);if(plan)validatePlan(before,plan);
  const workflow=JSON.parse(JSON.stringify(candidate)),graph=canvasGraph(workflow);
@@ -354,9 +427,9 @@ function improveNativeLayout(before,candidate,plan=null){
  const deltas=[[0,112],[0,-112],[0,224],[0,-224],[112,0],[-112,0],[224,0],[-224,0],[112,112],[-112,-112]];
  const limit=graph.nodes.size>100||graph.edges.length>150?48:80;let trials=0,moves=0;
  for(let pass=0;pass<3&&trials<limit;pass++){let changed=false;
-  for(const name of priorities()){if(trials>=limit)break;const m=graph.nodes.get(name),old=m.node.position.slice(),oldRect=nodeRect(m,8);let best=null,bestMetrics=metrics,bestRoutes=routes;
+  for(const name of priorities()){if(trials>=limit)break;const m=graph.nodes.get(name),old=m.node.position.slice(),oldRect=nodeRect(m,8),oldBody=nodeRect(m);let best=null,bestMetrics=metrics,bestRoutes=routes;
    for(const [dx,dy] of deltas){if(trials>=limit)break;trials++;m.node.position=[old[0]+dx,old[1]+dy];if(!allowed(m,oldRect))continue;
-    const r=calculateRoutes(graph),q=canvasMetrics(graph,r);if(!better(q,bestMetrics))continue;
+    const delta=metricsAfterMove(graph,routes,metrics,name,oldBody),r=delta.routes,q=delta.metrics;if(!better(q,bestMetrics))continue;
     try{verify(before,workflow)}catch{continue}
     best=m.node.position.slice();bestMetrics=q;bestRoutes=r;
    }
@@ -367,6 +440,27 @@ function improveNativeLayout(before,candidate,plan=null){
 }
 
 function smartMetrics(w){const g=canvasGraph(w),r=calculateRoutes(g),m=canvasMetrics(g,r);const notes=w.nodes.filter(n=>isNote(n)&&n.name.startsWith("Toolkit note: "));let noteOverlaps=0;for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++)if(rectOverlap(noteRect(notes[i]),noteRect(notes[j])))noteOverlaps++;const fixed=w.nodes.filter(n=>isNote(n)&&!n.name.startsWith("Toolkit note: "));for(const n of notes)for(const o of fixed)if(rectOverlap(noteRect(n),noteRect(o)))noteOverlaps++;return {...m,noteOverlaps}}
+
+function flowLanePositions(graph,members,original){
+ const names=new Set(members.map(n=>n.name)),out=new Map(members.map(n=>[n.name,[]])),degree=new Map(members.map(n=>[n.name,0])),rank=(a,b)=>original.get(a).position[1]-original.get(b).position[1]||original.get(a).position[0]-original.get(b).position[0]||a.localeCompare(b),loop=n=>nodeKind(graph.nodes.get(n).node).toLowerCase()==="splitinbatches",bodyIndex=n=>graph.nodes.get(n).node.typeVersion===2?0:1;
+ for(const e of graph.edges)if(e.sourceType==="main"&&e.targetType==="main"&&names.has(e.from)&&names.has(e.to)&&e.from!==e.to)out.get(e.from).push(e);
+ for(const [n,list] of out)list.sort((a,b)=>loop(n)?Number(b.sourceIndex===bodyIndex(n))-Number(a.sourceIndex===bodyIndex(n))||rank(a.to,b.to):a.sourceIndex-b.sourceIndex||rank(a.to,b.to));
+ const visited=new Set(),active=new Set(),dag=new Map(members.map(n=>[n.name,new Set()]));let feedback=0;
+ const visit=n=>{if(visited.has(n))return;visited.add(n);active.add(n);for(const e of out.get(n)){if(active.has(e.to)){feedback++;continue}dag.get(n).add(e.to);visit(e.to)}active.delete(n)};
+ const indegree=new Map(degree);for(const list of out.values())for(const e of list)indegree.set(e.to,indegree.get(e.to)+1);
+ const roots=[...names].sort((a,b)=>Number(indegree.get(a)>0)-Number(indegree.get(b)>0)||Number(loop(b))-Number(loop(a))||rank(a,b));for(const n of roots)visit(n);
+ const reaches=(start,stop=new Set())=>{const seen=new Set(),queue=[start];while(queue.length){const n=queue.pop();if(seen.has(n)||stop.has(n))continue;seen.add(n);for(const v of dag.get(n))queue.push(v)}return seen};
+ // Layout-only precedence: keep the loop body before the done continuation.
+ for(const n of names)if(loop(n)&&graph.nodes.get(n).node.typeVersion>=2){const body=out.get(n).filter(e=>e.sourceIndex===bodyIndex(n)).map(e=>e.to),done=out.get(n).filter(e=>e.sourceIndex!==bodyIndex(n)).map(e=>e.to);const stop=new Set([n,...done]);for(const b of body)for(const v of reaches(b,stop))for(const d of done)if(v!==d&&!reaches(d).has(v))dag.get(v).add(d)}
+ for(const list of dag.values())for(const n of list)degree.set(n,degree.get(n)+1);
+ const ready=[...names].filter(n=>degree.get(n)===0).sort(rank),level=new Map([...names].map(n=>[n,0]));let count=0;
+ while(ready.length){const n=ready.shift();count++;for(const v of dag.get(n)){level.set(v,Math.max(level.get(v),level.get(n)+1));degree.set(v,degree.get(v)-1);if(!degree.get(v)){ready.push(v);ready.sort(rank)}}}
+ if(count!==names.size)return null;
+ const cols=new Map();for(const n of members){const c=level.get(n.name);if(!cols.has(c))cols.set(c,[]);cols.get(c).push(n)}
+ let x=0;const positions=new Map();
+ for(const c of [...cols.keys()].sort((a,b)=>a-b)){const list=cols.get(c).sort((a,b)=>a.position[1]-b.position[1]||rank(a.name,b.name));let bottom=-Infinity;for(const n of list){const m=graph.nodes.get(n.name),y=Math.max(n.position[1],bottom+96);positions.set(n.name,[x,y]);bottom=y+m.height}x+=Math.ceil((Math.max(...list.map(n=>graph.nodes.get(n.name).width))+128)/16)*16}
+ return {positions,feedback}
+}
 
 function blockCandidate(before,baseline,plan,mode,orderKind){
  const out=JSON.parse(JSON.stringify(baseline)),map=new Map(out.nodes.map(n=>[n.name,n])),orig=new Map(before.nodes.map(n=>[n.name,n])),graph=canvasGraph(out),blocks=[];
@@ -380,6 +474,7 @@ function blockCandidate(before,baseline,plan,mode,orderKind){
    const minX=Math.min(...members.map(n=>orig.get(n.name).position[0]));
    for(const n of members){const old=orig.get(n.name).position;n.position=[mode==="original-xy"?old[0]-minX:n.position[0]-note.position[0],old[1]-globalY+192]}
   }
+  if(mode==="flow-lanes"){const lanes=flowLanePositions(graph,members,orig);if(!lanes)return null;for(const n of members)n.position=lanes.positions.get(n.name);}
   if(mode==="compact-columns"){
    const xs=[...new Set(members.map(n=>n.position[0]))].sort((a,b)=>a-b),ys=[...new Set(members.map(n=>n.position[1]))].sort((a,b)=>a-b);
    const xmap=new Map(),ymap=new Map();let x=0;for(const v of xs){xmap.set(v,x);x+=snap(Math.max(...members.filter(n=>n.position[0]===v).map(n=>graph.nodes.get(n.name).width))+128)}
@@ -407,9 +502,9 @@ function blockCandidate(before,baseline,plan,mode,orderKind){
 function smartBlockLayout(before,baseline,plan){
  verify(before,baseline);const first=smartMetrics(baseline),variants=[{name:"baseline",metrics:first,valid:true,eligible:true}];let best=baseline,bestMetrics=first,selected="baseline";
  const finish=reason=>({workflow:best,report:{selected,variants,before:first,after:bestMetrics,reason}});
- if(!plan||first.limited||plan.groups.length<2||plan.groups.length>40)return finish("not-applicable-or-limit");
+ if(!plan||first.limited||plan.groups.length<1||plan.groups.length>40)return finish("not-applicable-or-limit");
  validatePlan(before,plan);
- const modes=["existing","compact-columns","original-y","original-xy"],orders=["plan","original","flow"];
+ const modes=["existing","compact-columns","original-y","original-xy","flow-lanes"],orders=plan.groups.length===1?["plan"]:["plan","original","flow"];
  const tolerance=n=>n===null?null:n===0?0:Math.max(1,Math.floor(n*.05));
  const eligible=m=>m.overlaps<=first.overlaps&&m.noteOverlaps<=first.noteOverlaps&&m.hits<=first.hits+tolerance(first.hits)&&(first.crossings===null||m.crossings<=first.crossings+tolerance(first.crossings));
  const score=m=>m.length/Math.max(1,first.length)+m.area/Math.max(1,first.area)*.4+m.hits/Math.max(1,first.hits)*1.4+(m.crossings===null?0:m.crossings/Math.max(1,first.crossings)*.8);
@@ -475,9 +570,9 @@ function draw(key,w){const host=document.createElement("section");host.className
  for(const n of w.nodes.filter(note)){const p=n.parameters||{},x=n.position[0],y=n.position[1],width=Math.max(80,Number(p.width)||160),height=Math.max(80,Number(p.height)||100),g=el("g");g.append(el("rect",{x,y,width,height,rx:5,"fill-opacity":.32,fill:colors[(Number(p.color)||7)-1]||colors[6],stroke:colors[(Number(p.color)||7)-1]||colors[6],"stroke-opacity":.9}));const lines=String(p.content||n.name).split(/\r?\n/).slice(0,3);lines.forEach((l,i)=>g.append(el("text",{x:x+14,y:y+25+i*18,fill:"#e4ebf3","font-size":i===0?15:12,"font-weight":i===0?600:400},short(l.replace(/^#+\s*/,""),Math.max(12,Math.floor(width/8))))));layer.append(g);if(key==="after"&&groupMembers(w,state.appliedPlan,n.name).length){const handle=el("rect",{x,y,width,height:Math.min(34,height),fill:"transparent",class:"group-handle","data-group":n.name});g.append(handle);movableNotes.push({n,g,handle})}}
  const graph=canvasGraph(w),wires=[],nodeElements=new Map(),edgeLayer=el("g");layer.append(edgeLayer);const metrics=dom("div",undefined,{class:"canvas-metrics","data-pane":key});host.append(metrics);
  for(const e of graph.edges){const auxiliary=e.sourceType!=="main"||e.targetType!=="main";const path=el("path",{class:"edge",fill:"none",stroke:auxiliary?"#a78bfa":"#8a929e","stroke-width":2,"stroke-opacity":.9,"data-from":e.from,"data-to":e.to,"data-source-index":e.sourceIndex,"data-target-index":e.targetIndex,"data-source-type":e.sourceType,"data-target-type":e.targetType});if(auxiliary)path.setAttribute("stroke-dasharray","6 5");path.append(el("title",{},e.from+" ["+e.sourceType+":"+e.sourceIndex+"] → "+e.to+" ["+e.targetType+":"+e.targetIndex+"]"));edgeLayer.append(path);wires.push({e,path})}
- function updateWires(optimize=true){const routes=calculateRoutes(graph);for(const [i,{path}] of wires.entries()){const route=routes[i].route;path.setAttribute("d",route.path);path.setAttribute("data-route",route.kind)}if(optimize){const m=canvasMetrics(graph,routes);metrics.textContent=metricText(m);metrics.dataset.metrics=JSON.stringify(m);metrics.title="Геометричні оцінки, не перевірка виконання. Перетини спільних кінців не рахуються; — означає пропущений дорогий розрахунок."}}
+ function updateWires(optimize=true){const routes=optimize?calculateRoutes(graph):graph.edges.map(edge=>({edge,route:routeEdge(graph,edge)}));for(const [i,{path}] of wires.entries()){const route=routes[i].route;path.setAttribute("d",route.path);path.setAttribute("data-route",route.kind)}if(optimize){const m=canvasMetrics(graph,routes);metrics.textContent=metricText(m)+" · Метадані "+[...graph.nodes.values()].filter(n=>n.metadata==="release").length+"/"+m.nodes;metrics.dataset.metrics=JSON.stringify(m);metrics.title="Геометричні оцінки, не перевірка виконання. Перетини спільних кінців не рахуються; — означає пропущений дорогий розрахунок."}}
  updateWires();
- for(const n of w.nodes.filter(n=>!note(n))){const m=graph.nodes.get(n.name),glyph=nodeGlyph(n),kind=nodeKind(n);const g=el("g",{class:"node","data-name":n.name,transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.append(el("title",{},n.name+" · "+n.type));g.append(el("rect",{class:"node-body",x:0,y:0,width:m.width,height:m.height,rx:m.configuration?m.height/2:12,fill:"#252932",stroke:state.selected===n.name?"#fb923c":"#747b87","stroke-width":state.selected===n.name?3:1.6}));const symbol=el("g",{class:"node-icon",transform:"translate("+(m.width/2-24)+" "+(m.height/2-24)+")",fill:"none",stroke:glyph.color,"stroke-width":3.4,"stroke-linecap":"round","stroke-linejoin":"round"});symbol.append(el("path",{d:iconPath(n)}));g.append(symbol);
+ for(const n of w.nodes.filter(n=>!note(n))){const m=graph.nodes.get(n.name),glyph=nodeGlyph(n),kind=nodeKind(n);const g=el("g",{class:"node","data-name":n.name,transform:"translate("+n.position[0]+" "+n.position[1]+")",opacity:state.query&&!n.name.toLowerCase().includes(state.query)?".24":"1"});g.setAttribute("data-metadata",m.metadata);g.append(el("title",{},n.name+" · "+n.type+" · metadata: "+m.metadata));g.append(el("rect",{class:"node-body",x:0,y:0,width:m.width,height:m.height,rx:m.configuration?m.height/2:12,fill:"#252932",stroke:state.selected===n.name?"#fb923c":"#747b87","stroke-width":state.selected===n.name?3:1.6}));const asset=nodeIcon(n),scale=48/asset.size,symbol=el("g",{class:"node-icon","data-icon-source":asset.source,transform:"translate("+(m.width/2-24)+" "+(m.height/2-24)+") scale("+scale+")",fill:asset.filled?"#80b4e0":"none",stroke:asset.filled?"none":glyph.color,"stroke-width":3.4/scale,"stroke-linecap":"round","stroke-linejoin":"round"});for(const [tag,attrs] of asset.shapes)symbol.append(el(tag,attrs));g.append(symbol);
  for(const p of m.ports){const port=el("g",{class:"port","data-side":p.side,"data-type":p.type,"data-index":p.index,"data-anchor":p.anchor});const aux=p.type!=="main";if(aux)port.append(el("rect",{x:p.x-5,y:p.y-5,width:10,height:10,transform:"rotate(45 "+p.x+" "+p.y+")",fill:"#292637",stroke:"#a78bfa","stroke-width":1.5}));else port.append(el("circle",{cx:p.x,cy:p.y,r:5,fill:p.side==="inputs"?"#252932":"#aab1bb",stroke:"#aab1bb","stroke-width":1.4}));if(p.label){const left=p.anchor==="left",right=p.anchor==="right",top=p.anchor==="top";port.append(el("text",{x:p.x+(left?-10:right?10:0),y:p.y+(left||right?4:top?-13:18),"text-anchor":left?"end":right?"start":"middle","font-size":11,fill:aux?"#c4b5fd":"#b6bdc8"},short(p.label,20)))}port.append(el("title",{},p.side+" "+p.type+":"+p.index));g.append(port)}
  g.append(el("text",{x:m.width/2,y:m.height+(m.ports.some(p=>p.anchor==="bottom")?41:21),"text-anchor":"middle","font-size":13,"font-weight":600,fill:"#e6edf5"},short(n.name,32)));layer.append(g);nodeElements.set(n.name,g);
  g.addEventListener("pointerdown",e=>{e.stopPropagation();state.selected=n.name;$("selection").textContent=n.name+" · "+kind;if(key!=="after")return;drag={kind:"node",n,g,sx:e.clientX,sy:e.clientY,x:n.position[0],y:n.position[1],saved:false};svg.setPointerCapture(e.pointerId)});
