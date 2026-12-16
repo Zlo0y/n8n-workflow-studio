@@ -20,3 +20,7 @@ The layout is approximate and grouping uses heuristics, not AI. Structural valid
 The published HTML is self-contained. Changes to the approved HTML require reviewing the diff, updating the expected Git blob in tests/security.mjs, and passing all CI checks. The public editor is not linked to any private repository or deployment credentials. No automatic merging of third-party contributions is intended. GitHub Pages can serve main / (root); .nojekyll disables Jekyll processing.
 
 Tests: node tests/security.mjs; npm install --ignore-scripts --no-save --package-lock=false playwright-core@1.58.2; node tests/browser.mjs (Chrome installed).
+
+## Canvas v0.2
+
+Connected ports use the actual connection type and index. Known IF, Switch, Merge and Loop ports have labels; AI edges use auxiliary top/bottom handles and dashed lines. Backward connections use rounded return routes; node icons are generic glyphs. Unconnected ports are inferred without the n8n node registry, and obstacle avoidance is approximate. This is a visual organizer, not an n8n execution engine.
