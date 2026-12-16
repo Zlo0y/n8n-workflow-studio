@@ -81,7 +81,7 @@ try{
  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('План імпортовано'));
  assert.equal(await page.locator('.minimap').count(),1);
  const metricsV04=JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics'));assert.equal(metricsV04.nodes,4);assert.equal(metricsV04.edges,4);
- assert.equal(await page.locator('.node-icon path').count(),4);
+ assert.equal(await page.locator('.node-icon').count(),4);
  await page.locator('#mode').selectOption('both');assert.equal(await page.locator('.minimap').count(),2);assert.equal(await page.locator('.canvas-metrics').count(),2);
  await page.locator('#mode').selectOption('after');
  const beforeView=await page.evaluate(()=>JSON.stringify(state.views.get('after')));await page.locator('.minimap').click({position:{x:12,y:12}});assert.notEqual(await page.evaluate(()=>JSON.stringify(state.views.get('after'))),beforeView);
@@ -114,6 +114,14 @@ try{
  await page.locator('#layout-strategy').selectOption('classic');await page.locator('#layout').click();const classicLength=JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).length;
  await page.locator('#layout-strategy').selectOption('smart');await page.locator('#layout').click();const smartLength=JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).length;
  assert.ok(smartLength<classicLength);assert.equal(await page.evaluate(()=>verify(state.before,state.after).ok),true);
+ const versioned={name:'Versioned node fixture',nodes:[{id:'pg',name:'PG',type:'n8n-nodes-base.postgres',typeVersion:2.6,position:[0,0],parameters:{}},{id:'wait',name:'Wait',type:'n8n-nodes-base.wait',typeVersion:1.1,position:[300,0],parameters:{}},{id:'loop',name:'Loop v2',type:'n8n-nodes-base.splitInBatches',typeVersion:2,position:[600,0],parameters:{}}],connections:{PG:{main:[[{node:'Wait',type:'main',index:0}]]},Wait:{main:[[{node:'Loop v2',type:'main',index:0}]]}}};
+ await page.locator('#file').setInputFiles({name:'versioned.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(versioned))});await page.waitForFunction(()=>document.getElementById('title').textContent==='Versioned node fixture');
+ assert.equal(await page.locator('.node[data-metadata="release"]').count(),3);
+ assert.equal(await page.locator('.node[data-name="PG"] .node-icon').getAttribute('data-icon-source'),'simple-icons');
+ assert.equal(await page.locator('.node[data-name="Wait"] .node-icon').getAttribute('data-icon-source'),'lucide');
+ assert.equal(await page.evaluate(()=>canvasGraph(state.before).nodes.get('Loop v2').outputs.get('main:0').label),'loop');
+ const equalDelta=await page.evaluate(()=>{const g=canvasGraph(state.before),r=calculateRoutes(g),m=canvasMetrics(g,r),node=g.nodes.get('Wait'),old=nodeRect(node),p=node.node.position.slice();node.node.position=[p[0],p[1]+112];try{return JSON.stringify(metricsAfterMove(g,r,m,'Wait',old).metrics)===JSON.stringify(canvasMetrics(g,calculateRoutes(g)))}finally{node.node.position=p}});
+ assert.equal(equalDelta,true);
  assert.deepEqual(errors,[]);
  assert.deepEqual(network,[]);
  console.log('PASS: Chrome import, layout, comparison, search, verified export, reset, untrusted text and zero HTTP requests.');
