@@ -76,6 +76,16 @@ try{
  assert.equal(plan.groups.at(-1).nodes[0],'Upper');
  await page.locator('#import-plan').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('План імпортовано'));
+ assert.equal(await page.locator('.minimap').count(),1);
+ const metricsV04=JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics'));assert.equal(metricsV04.nodes,4);assert.equal(metricsV04.edges,4);
+ assert.equal(await page.locator('.node-icon path').count(),4);
+ await page.locator('#mode').selectOption('both');assert.equal(await page.locator('.minimap').count(),2);assert.equal(await page.locator('.canvas-metrics').count(),2);
+ await page.locator('#mode').selectOption('after');
+ const beforeView=await page.evaluate(()=>JSON.stringify(state.views.get('after')));await page.locator('.minimap').click({position:{x:12,y:12}});assert.notEqual(await page.evaluate(()=>JSON.stringify(state.views.get('after'))),beforeView);
+ await page.locator('#fit').click();
+ const obstruction={name:'Obstacle test',nodes:[{id:'A',name:'A',type:'n8n-nodes-base.noOp',position:[0,0]},{id:'B',name:'B',type:'n8n-nodes-base.noOp',position:[500,0]},{id:'O',name:'O',type:'n8n-nodes-base.noOp',position:[250,0]}],connections:{A:{main:[[{node:'B',type:'main',index:0}]]}}};
+ await page.locator('#file').setInputFiles({name:'obstacle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obstruction))});await page.waitForFunction(()=>document.getElementById('title').textContent==='Obstacle test');
+ assert.equal(JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).hits,0);assert.match(await page.locator('.edge').getAttribute('d'),/ Q /);
  assert.deepEqual(errors,[]);
  assert.deepEqual(network,[]);
  console.log('PASS: Chrome import, layout, comparison, search, verified export, reset, untrusted text and zero HTTP requests.');
