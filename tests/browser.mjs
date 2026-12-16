@@ -18,6 +18,9 @@ try{
  await page.locator('#file').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(original))});
  await page.locator('#layout').click();
  await page.locator('#validation').filter({hasText:'PASS'}).waitFor();
+ assert.ok((await page.locator('#smart-report').textContent()).includes('Обрано:'));
+ await page.locator('#layout-strategy').selectOption('classic');await page.locator('#layout').click();assert.ok((await page.locator('#smart-report').textContent()).includes('Класичне'));
+ await page.locator('#layout-strategy').selectOption('smart');await page.locator('#layout').click();
  await page.locator('#mode').selectOption('both');
  assert.equal(await page.locator('.canvas').count(),2);
  await page.locator('#mode').selectOption('after');
@@ -103,6 +106,14 @@ try{
  assert.equal(await page.locator('.node[data-name="Model"] .node-body').getAttribute('width'),'80');
  const actual=await page.evaluate(()=>{const g=canvasGraph(state.before);return {profile:NATIVE_CANVAS_PROFILE.release,a:endpoint(g.nodes.get('IF'),'outputs','main',0),b:endpoint(g.nodes.get('Agent'),'inputs','ai_languageModel',0)}});
  assert.deepEqual(actual,{profile:'2.32.7',a:{x:196,y:232,anchor:'right'},b:{x:940,y:296,anchor:'bottom'}});
+ const chainNodes=Array.from({length:6},(_,i)=>({id:'n'+i,name:'N'+i,type:'n8n-nodes-base.noOp',position:[i*320,0],parameters:{}}));
+ const chain={name:'Smart layout fixture',nodes:chainNodes,connections:Object.fromEntries(chainNodes.slice(0,-1).map((n,i)=>[n.name,{main:[[{node:chainNodes[i+1].name,type:'main',index:0}]]}]))};
+ const chainPlan={groups:[{title:'Last',nodes:['N4','N5']},{title:'First',nodes:['N0','N1']},{title:'Middle',nodes:['N2','N3']}]};
+ await page.locator('#file').setInputFiles({name:'chain.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chain))});await page.waitForFunction(()=>document.getElementById('title').textContent==='Smart layout fixture');
+ await page.locator('#import-plan').setInputFiles({name:'chain-plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chainPlan))});await page.waitForFunction(()=>document.getElementById('status').textContent.includes('План імпортовано'));
+ await page.locator('#layout-strategy').selectOption('classic');await page.locator('#layout').click();const classicLength=JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).length;
+ await page.locator('#layout-strategy').selectOption('smart');await page.locator('#layout').click();const smartLength=JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).length;
+ assert.ok(smartLength<classicLength);assert.equal(await page.evaluate(()=>verify(state.before,state.after).ok),true);
  assert.deepEqual(errors,[]);
  assert.deepEqual(network,[]);
  console.log('PASS: Chrome import, layout, comparison, search, verified export, reset, untrusted text and zero HTTP requests.');
