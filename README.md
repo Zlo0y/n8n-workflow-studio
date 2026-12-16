@@ -32,3 +32,7 @@ Edit group titles and colors visually, move nodes between groups, add or remove 
 ## Studio v0.4
 
 Each canvas has a clickable minimap, local vector type symbols, and approximate geometry metrics: node overlap, edges through other nodes, independent crossing edge pairs, and node bounding area. Main routes try deterministic alternate rounded lanes when obstructed or crossing earlier routes. The heuristic is greedy; shared-endpoint crossings and collinear overlaps are not counted. Expensive calculations are limited above 500 nodes / 700 edges; pair crossing calculations above 250 edges are omitted. During dragging, routes are simplified and refined on release. Group suggestions additionally recognize long dashes and common AI/database types. No changes to workflow connections, core verifier, or network policy.
+
+## Studio v0.5 — native-style preview
+
+Replaces the v0.4 artificial obstacle-routing feature: paths now depend only on endpoint positions using n8n-style Bezier and approximate backwards SmoothStep routing. The new coordinate refinement moves nodes, not lines, and verifies the original JSON, branch ordering, and generated group bounds. It is bounded and may leave unresolved intersections. The exact installed n8n release and port metadata are not yet matched, so this is not pixel-perfect parity. References: n8n Canvas getEdgeRenderData (commit 2b3194764b835a27e2c3bf971ec63d58189271dc), Vue Flow geometry (8f609f99842cd97717dfb6e849fecce4a1b8c67f). All processing stays offline. No production changes.

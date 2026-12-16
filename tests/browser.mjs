@@ -85,7 +85,13 @@ try{
  await page.locator('#fit').click();
  const obstruction={name:'Obstacle test',nodes:[{id:'A',name:'A',type:'n8n-nodes-base.noOp',position:[0,0]},{id:'B',name:'B',type:'n8n-nodes-base.noOp',position:[500,0]},{id:'O',name:'O',type:'n8n-nodes-base.noOp',position:[250,0]}],connections:{A:{main:[[{node:'B',type:'main',index:0}]]}}};
  await page.locator('#file').setInputFiles({name:'obstacle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obstruction))});await page.waitForFunction(()=>document.getElementById('title').textContent==='Obstacle test');
- assert.equal(JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).hits,0);assert.match(await page.locator('.edge').getAttribute('d'),/ Q /);
+ assert.equal(JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).hits,1);assert.match(await page.locator('.edge').getAttribute('d'),/ C /);
+ const originalPath=await page.locator('.edge').getAttribute('d');await page.locator('#refine').click();
+ assert.equal(JSON.parse(await page.locator('.canvas-metrics').getAttribute('data-metrics')).hits,0);assert.equal(await page.locator('.edge').getAttribute('d'),originalPath);
+ const [refinedFile]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+ const refined=JSON.parse(await readFile(await refinedFile.path(),'utf8'));assert.deepEqual(refined.connections,obstruction.connections);assert.notDeepEqual(refined.nodes.map(n=>n.position),obstruction.nodes.map(n=>n.position));
+ assert.equal(await page.evaluate(({a,b})=>verify(a,b).ok,{a:obstruction,b:refined}),true);
+ await page.locator('#undo').click();assert.equal(await page.evaluate(()=>JSON.stringify(state.after.nodes.map(n=>n.position))),JSON.stringify(obstruction.nodes.map(n=>n.position)));
  assert.deepEqual(errors,[]);
  assert.deepEqual(network,[]);
  console.log('PASS: Chrome import, layout, comparison, search, verified export, reset, untrusted text and zero HTTP requests.');
