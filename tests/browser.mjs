@@ -92,6 +92,17 @@ try{
  const refined=JSON.parse(await readFile(await refinedFile.path(),'utf8'));assert.deepEqual(refined.connections,obstruction.connections);assert.notDeepEqual(refined.nodes.map(n=>n.position),obstruction.nodes.map(n=>n.position));
  assert.equal(await page.evaluate(({a,b})=>verify(a,b).ok,{a:obstruction,b:refined}),true);
  await page.locator('#undo').click();assert.equal(await page.evaluate(()=>JSON.stringify(state.after.nodes.map(n=>n.position))),JSON.stringify(obstruction.nodes.map(n=>n.position)));
+ assert.equal(await page.locator('.node[data-name="A"] .node-body').getAttribute('x'),'0');
+ assert.equal(await page.locator('.node[data-name="A"] .node-body').getAttribute('y'),'0');
+ assert.equal(await page.locator('.node[data-name="A"] .node-body').getAttribute('width'),'96');
+ const geo={name:'Canvas profile fixture',nodes:[{id:'IF',name:'IF',type:'n8n-nodes-base.if',position:[100,200],parameters:{}},{id:'Switch',name:'Switch',type:'n8n-nodes-base.switch',position:[500,200],parameters:{mode:'expression',numberOutputs:4}},{id:'Agent',name:'Agent',type:'@n8n/n8n-nodes-langchain.agent',position:[900,200],parameters:{}},{id:'Model',name:'Model',type:'@n8n/n8n-nodes-langchain.lmChatOpenAi',position:[900,450],parameters:{}}],connections:{Model:{ai_languageModel:[[{node:'Agent',type:'ai_languageModel',index:0}]]}}};
+ await page.locator('#file').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(geo))});
+ await page.waitForFunction(()=>document.getElementById('title').textContent==='Canvas profile fixture');
+ assert.equal(await page.locator('.node[data-name="Switch"] .node-body').getAttribute('height'),'160');
+ assert.equal(await page.locator('.node[data-name="Agent"] .node-body').getAttribute('width'),'224');
+ assert.equal(await page.locator('.node[data-name="Model"] .node-body').getAttribute('width'),'80');
+ const actual=await page.evaluate(()=>{const g=canvasGraph(state.before);return {profile:NATIVE_CANVAS_PROFILE.release,a:endpoint(g.nodes.get('IF'),'outputs','main',0),b:endpoint(g.nodes.get('Agent'),'inputs','ai_languageModel',0)}});
+ assert.deepEqual(actual,{profile:'2.32.7',a:{x:196,y:232,anchor:'right'},b:{x:940,y:296,anchor:'bottom'}});
  assert.deepEqual(errors,[]);
  assert.deepEqual(network,[]);
  console.log('PASS: Chrome import, layout, comparison, search, verified export, reset, untrusted text and zero HTTP requests.');

@@ -36,3 +36,7 @@ Each canvas has a clickable minimap, local vector type symbols, and approximate 
 ## Studio v0.5 — native-style preview
 
 Replaces the v0.4 artificial obstacle-routing feature: paths now depend only on endpoint positions using n8n-style Bezier and approximate backwards SmoothStep routing. The new coordinate refinement moves nodes, not lines, and verifies the original JSON, branch ordering, and generated group bounds. It is bounded and may leave unresolved intersections. The exact installed n8n release and port metadata are not yet matched, so this is not pixel-perfect parity. References: n8n Canvas getEdgeRenderData (commit 2b3194764b835a27e2c3bf971ec63d58189271dc), Vue Flow geometry (8f609f99842cd97717dfb6e849fecce4a1b8c67f). All processing stays offline. No production changes.
+
+## Studio v0.6 — pinned standard Canvas profile
+
+The preview uses the geometry rules of n8n 2.32.7 (source commit d41997d2d18fae6d73e3aa4f65d4659431f19769): top-left JSON positions, 96px default node size, multi-port height scaling, configuration node size and bottom port spacing. Fit bounds include connection paths. The profile assumes standard, non-experimental Canvas. Unconnected port metadata, exact handle boundary, special render types, icons and browser pixel parity remain approximate. Geometry rules are version-specific; verify actual n8n version and review the result in an isolated instance before importing into production. Bounded coordinate-only refinement and original workflow verification remain unchanged except for the larger trial budget.
