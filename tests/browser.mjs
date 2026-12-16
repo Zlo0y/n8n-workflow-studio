@@ -31,6 +31,7 @@ try{
  adversarial.name='<img src="https://example.invalid/probe" onerror="window.__injected=true">';
  adversarial.nodes[1].parameters.jsCode='window.__injected=true; return [];';
  await page.locator('#file').setInputFiles({name:'synthetic-untrusted.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(adversarial))});
+ await page.waitForFunction(name=>document.getElementById('title').textContent===name,adversarial.name);
  assert.equal(await page.locator('#title').textContent(),adversarial.name);
  await page.locator('#layout').click();
  await page.locator('#validation').filter({hasText:'PASS'}).waitFor();

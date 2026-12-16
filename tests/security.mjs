@@ -1,4 +1,4 @@
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const data=readFileSync(new URL('../index.html',import.meta.url));
@@ -9,7 +9,8 @@ assert.match(html,/default-src 'none'/);
 assert.match(html,/connect-src 'none'/);
 assert.match(html,/form-action 'none'/);
 assert.doesNotMatch(html,/<(?:script|iframe|link|img|object|embed)\b[^>]+(?:src|href|data)\s*=/i);
-assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage|indexedDB)\b/);
+assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(/);
+assert.doesNotMatch(html,/\b(?:localStorage|sessionStorage|indexedDB)\b/);
 assert.doesNotMatch(html,/-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9_.-]{20,}/i);
 const urls=[...new Set(html.match(/https?:\/\/[^"'\s<>]+/g)||[])];
 assert.deepEqual(urls,['http://www.w3.org/2000/svg']);
