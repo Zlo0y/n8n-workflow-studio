@@ -1,0 +1,20 @@
+name: Public Studio checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node tests/security.mjs
+      - run: npm install --ignore-scripts --no-save --package-lock=false playwright-core@1.58.2
+      - run: node tests/browser.mjs

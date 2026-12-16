@@ -1,2 +1,22 @@
-# n8n-workflow-studio
-Offline visual workflow organizer, editor and validator for n8n.
+# n8n Workflow Studio
+
+Browser-based visual organizer for exported n8n workflow JSON. Ukrainian interface, no AI service or n8n API connection.
+
+## Use
+
+- Open the [GitHub Pages site](https://zlo0y.github.io/n8n-workflow-studio/) once Pages is enabled, or download [index.html](./index.html) using GitHub's Download raw file button and open it locally.
+- Try the synthetic demo, or import a workflow JSON (up to 20 MB).
+- Review or edit the suggested logical groups, compose, compare before/after, search and adjust node positions.
+- Validate and download a new JSON. The original file is not overwritten.
+
+## Privacy and safety
+
+This public repository contains only the generic editor, synthetic demo, tests and documentation. Do not commit actual workflow exports, credentials, pin data, internal addresses or customer records, including in issues and pull requests. The editor reads local files in browser memory, uses a restrictive Content Security Policy, has no telemetry, API calls, external runtime dependencies or persistent storage. Automated tests check the reviewed HTML blob and browser behavior using synthetic data. GitHub Pages itself is a public host; browser extensions, account compromise, future code changes and shared-origin risks are outside these checks. For confidential data use the reviewed downloaded HTML offline, in a clean browser profile. Do not paste or upload real secrets here.
+
+The layout is approximate and grouping uses heuristics, not AI. Structural validation does not guarantee equivalent execution in n8n. Native canvas groups are not supported. Never import into or execute on production without review and separate approval.
+
+## Development
+
+The published HTML is self-contained. Changes to the approved HTML require reviewing the diff, updating the expected Git blob in tests/security.mjs, and passing all CI checks. The public editor is not linked to any private repository or deployment credentials. No automatic merging of third-party contributions is intended. GitHub Pages can serve main / (root); .nojekyll disables Jekyll processing.
+
+Tests: node tests/security.mjs; npm install --ignore-scripts --no-save --package-lock=false playwright-core@1.58.2; node tests/browser.mjs (Chrome installed).
